@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Sistema de diseño — colores tomados del logo de Transporte
+   Turístico Elvin (muestreados del archivo original):
+
+     azul marino  #303078  -> escala `sea`   (color principal)
+     verde lima   #8cbc48  -> escala `leaf`  (acentos, confirmaciones)
+     amarillo sol #f5b81a  -> escala `sand`  (llamadas a la acción)
+
+   Los nombres `sea`/`sand` se conservan del tema anterior para no
+   tener que renombrar clases en todos los componentes.
+   --------------------------------------------------------------- */
+@theme {
+  /* Azul marino del logo */
+  --color-sea-50: #eef0fa;
+  --color-sea-100: #dde0f4;
+  --color-sea-200: #bfc4e9;
+  --color-sea-300: #99a0d9;
+  --color-sea-400: #7178c4;
+  --color-sea-500: #5257ad;
+  --color-sea-600: #414593;
+  --color-sea-700: #383b7d;
+  --color-sea-800: #303078;
+  --color-sea-900: #26265f;
+  --color-sea-950: #16163a;
+
+  /* Amarillo sol del logo */
+  --color-sand-50: #fff9e8;
+  --color-sand-100: #fff0c2;
+  --color-sand-200: #ffe088;
+  --color-sand-300: #fbc94a;
+  --color-sand-400: #f5b81a;
+  --color-sand-500: #dc9c0c;
+  --color-sand-600: #b8770b;
+  --color-sand-700: #935710;
+  --color-sand-800: #7a4513;
+  --color-sand-900: #683a15;
+
+  /* Verde lima del logo */
+  --color-leaf-50: #f4faea;
+  --color-leaf-100: #e7f4d0;
+  --color-leaf-200: #d0e9a6;
+  --color-leaf-300: #b0d972;
+  --color-leaf-400: #8cbc48;
+  --color-leaf-500: #71a032;
+  --color-leaf-600: #567e24;
+  --color-leaf-700: #436020;
+  --color-leaf-800: #384d1f;
+  --color-leaf-900: #30411e;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1rem;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0c1719;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Utilidades compartidas -------------------------------------------------- */
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+}
+
+/* En Tailwind v4 `@apply` solo acepta utilidades, así que estos componentes se
+   declaran con `@utility`: eso los registra como utilidades reales y permite
+   que `btn-primary` reutilice `btn`. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3
+         text-sm font-semibold transition-colors disabled:cursor-not-allowed
+         disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2
+         focus-visible:outline-sea-600;
+}
+
+@utility btn-primary {
+  @apply btn bg-sea-700 text-white hover:bg-sea-800;
+}
+
+@utility btn-secondary {
+  @apply btn border border-sea-200 bg-white text-sea-800 hover:bg-sea-50;
+}
+
+/* El amarillo del logo pide texto oscuro: en blanco no habría contraste. */
+@utility btn-accent {
+  @apply btn bg-sand-400 text-sea-950 hover:bg-sand-300;
+}
+
+@utility card {
+  @apply rounded-card border border-slate-200 bg-white shadow-sm;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-sm font-medium text-slate-700;
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm
+         text-slate-900 shadow-sm outline-none transition
+         placeholder:text-slate-400
+         focus:border-sea-500 focus:ring-2 focus:ring-sea-500/20
+         disabled:bg-slate-50 disabled:text-slate-500;
+}
+
+@utility section-title {
+  @apply text-3xl font-bold tracking-tight text-sea-950 sm:text-4xl;
+}
+
+@utility badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
 }
