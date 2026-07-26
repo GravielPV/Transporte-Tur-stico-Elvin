@@ -49,6 +49,27 @@ function slugify(value: string): string {
     .slice(0, 60);
 }
 
+/**
+ * Vuelve a la página desde la que se envió el formulario con un aviso.
+ *
+ * Sin esto, un fallo de base de datos solo aparecía en los logs del servidor:
+ * el cliente pulsaba «Guardar», no pasaba nada visible y se quedaba sin saber
+ * si el cambio se aplicó.
+ *
+ * `redirect()` lanza una excepción por diseño, así que se llama siempre fuera
+ * de un try/catch.
+ */
+function backWithFlash(formData: FormData, fallback: string, flash: string): never {
+  const raw = text(formData.get("redirect_to")) || fallback;
+  // Solo rutas internas del panel: un `redirect_to` manipulado no puede
+  // mandar a nadie fuera del sitio.
+  const safe = raw.startsWith("/admin") ? raw : fallback;
+  const url = new URL(safe, "http://local");
+  url.searchParams.delete("flash");
+  url.searchParams.set("flash", flash);
+  redirect(`${url.pathname}${url.search}`);
+}
+
 /* ------------------------------ Reservas ------------------------------ */
 
 const statuses: BookingStatus[] = ["pending", "confirmed", "cancelled", "completed"];
@@ -58,18 +79,19 @@ export async function updateBookingStatus(formData: FormData) {
   const id = text(formData.get("id"));
   const status = text(formData.get("status")) as BookingStatus;
 
-  if (!id || !statuses.includes(status)) return;
+  if (!id || !statuses.includes(status)) backWithFlash(formData, "/admin/bookings", "error");
 
   const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
   if (error) console.error("[admin] updateBookingStatus", error);
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : `status_${status}`);
 }
 
 export async function updateBookingDetails(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
-  if (!id) return;
+  if (!id) backWithFlash(formData, "/admin/bookings", "error");
 
   const { error } = await supabase
     .from("bookings")
@@ -80,14 +102,16 @@ export async function updateBookingDetails(formData: FormData) {
     .eq("id", id);
 
   if (error) console.error("[admin] updateBookingDetails", error);
-  revalidatePath("/admin");
+
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : "saved");
 }
 
 export async function assignVehicle(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
   const vehicleId = text(formData.get("vehicle_id"));
-  if (!id) return;
+  if (!id) backWithFlash(formData, "/admin/bookings", "error");
 
   const { error } = await supabase
     .from("bookings")
@@ -95,7 +119,9 @@ export async function assignVehicle(formData: FormData) {
     .eq("id", id);
 
   if (error) console.error("[admin] assignVehicle", error);
-  revalidatePath("/admin");
+
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : "assigned");
 }
 
 /* ------------------------------ Vehículos ------------------------------ */
@@ -104,7 +130,7 @@ export async function saveVehicle(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
   const name = text(formData.get("name"));
-  if (!name) return;
+  if (!name) backWithFlash(formData, "/admin/vehicles", "error");
 
   const payload = {
     name,
@@ -130,12 +156,13 @@ export async function saveVehicle(formData: FormData) {
   revalidatePath("/admin/vehicles");
   revalidatePath("/es/flota");
   revalidatePath("/en/fleet");
+  backWithFlash(formData, "/admin/vehicles", error ? "error" : "saved");
 }
 
 export async function deleteVehicle(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
-  if (!id) return;
+  if (!id) backWithFlash(formData, "/admin/vehicles", "error");
 
   // Baja lógica: si el vehículo tiene reservas históricas, borrarlo las dejaría
   // huérfanas. Desactivarlo lo saca del sitio público y conserva el historial.
@@ -143,6 +170,9 @@ export async function deleteVehicle(formData: FormData) {
   if (error) console.error("[admin] deleteVehicle", error);
 
   revalidatePath("/admin/vehicles");
+  revalidatePath("/es/flota");
+  revalidatePath("/en/fleet");
+  backWithFlash(formData, "/admin/vehicles", error ? "error" : "deactivated");
 }
 
 /* ------------------------------ Excursiones ------------------------------ */
@@ -151,7 +181,7 @@ export async function saveTour(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
   const titleEs = text(formData.get("title_es"));
-  if (!titleEs) return;
+  if (!titleEs) backWithFlash(formData, "/admin/tours", "error");
 
   const payload = {
     title_es: titleEs,
@@ -181,17 +211,77 @@ export async function saveTour(formData: FormData) {
   revalidatePath("/admin/tours");
   revalidatePath("/es/tours");
   revalidatePath("/en/tours");
+  backWithFlash(formData, "/admin/tours", error ? "error" : "saved");
 }
 
 export async function deleteTour(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
-  if (!id) return;
+  if (!id) backWithFlash(formData, "/admin/tours", "error");
 
   const { error } = await supabase.from("tours").update({ active: false }).eq("id", id);
   if (error) console.error("[admin] deleteTour", error);
 
   revalidatePath("/admin/tours");
+  revalidatePath("/es/tours");
+  revalidatePath("/en/tours");
+  backWithFlash(formData, "/admin/tours", error ? "error" : "deactivated");
+}
+
+/* --------------------------- Tarifas de traslado --------------------------- */
+
+export async function saveRoute(formData: FormData) {
+  const supabase = await requireUser();
+  const id = text(formData.get("id"));
+  const origin = text(formData.get("origin"));
+  const destination = text(formData.get("destination"));
+  if (!origin || !destination) backWithFlash(formData, "/admin/rates", "error");
+
+  const payload = {
+    origin,
+    destination,
+    slug: text(formData.get("slug")) || slugify(`${origin}-${destination}`),
+    distance_km: numberOrNull(formData.get("distance_km")),
+    duration_minutes: numberOrNull(formData.get("duration_minutes")),
+    price_sedan: numberOrNull(formData.get("price_sedan")),
+    price_suv: numberOrNull(formData.get("price_suv")),
+    price_minivan: numberOrNull(formData.get("price_minivan")),
+    price_bus: numberOrNull(formData.get("price_bus")),
+    note_es: text(formData.get("note_es")) || null,
+    note_en: text(formData.get("note_en")) || null,
+    featured: formData.get("featured") === "on",
+    active: formData.get("active") === "on",
+    sort_order: Number(text(formData.get("sort_order")) || 0),
+  };
+
+  const { error } = id
+    ? await supabase.from("transfer_routes").update(payload).eq("id", id)
+    : await supabase.from("transfer_routes").insert(payload);
+
+  if (error) console.error("[admin] saveRoute", error);
+
+  revalidatePath("/admin/rates");
+  revalidatePath("/es/tarifas");
+  revalidatePath("/en/rates");
+  revalidatePath("/es");
+  revalidatePath("/en");
+  backWithFlash(formData, "/admin/rates", error ? "error" : "saved");
+}
+
+export async function deleteRoute(formData: FormData) {
+  const supabase = await requireUser();
+  const id = text(formData.get("id"));
+  if (!id) backWithFlash(formData, "/admin/rates", "error");
+
+  // Las rutas no cuelgan de ninguna reserva, así que aquí sí se borra de
+  // verdad: una tarifa retirada no aporta historial.
+  const { error } = await supabase.from("transfer_routes").delete().eq("id", id);
+  if (error) console.error("[admin] deleteRoute", error);
+
+  revalidatePath("/admin/rates");
+  revalidatePath("/es/tarifas");
+  revalidatePath("/en/rates");
+  backWithFlash(formData, "/admin/rates", error ? "error" : "deleted");
 }
 
 /* --------------------------- Días bloqueados --------------------------- */
@@ -214,9 +304,9 @@ export async function blockDates(formData: FormData) {
     reason: text(formData.get("reason")),
   });
 
-  if (!parsed.success) return;
+  if (!parsed.success) backWithFlash(formData, "/admin/calendar", "error");
   const { to, vehicleId, reason } = parsed.data;
-  if (to < parsed.data.from) return;
+  if (to < parsed.data.from) backWithFlash(formData, "/admin/calendar", "error");
 
   // Los índices únicos de `blocked_dates` son parciales (global vs. vehículo),
   // así que ON CONFLICT no puede inferirlos: filtramos los días ya bloqueados a
@@ -237,23 +327,25 @@ export async function blockDates(formData: FormData) {
     .filter((date) => !already.has(date))
     .map((date) => ({ date, vehicle_id: vehicleId, reason }));
 
-  if (rows.length === 0) return;
+  if (rows.length === 0) backWithFlash(formData, "/admin/calendar", "already_blocked");
 
   const { error } = await supabase.from("blocked_dates").insert(rows);
   if (error) console.error("[admin] blockDates", error);
 
   revalidatePath("/admin/calendar");
+  backWithFlash(formData, "/admin/calendar", error ? "error" : "blocked");
 }
 
 export async function unblockDate(formData: FormData) {
   const supabase = await requireUser();
   const id = text(formData.get("id"));
-  if (!id) return;
+  if (!id) backWithFlash(formData, "/admin/calendar", "error");
 
   const { error } = await supabase.from("blocked_dates").delete().eq("id", id);
   if (error) console.error("[admin] unblockDate", error);
 
   revalidatePath("/admin/calendar");
+  backWithFlash(formData, "/admin/calendar", error ? "error" : "unblocked");
 }
 
 /* ------------------------------- Sesión ------------------------------- */

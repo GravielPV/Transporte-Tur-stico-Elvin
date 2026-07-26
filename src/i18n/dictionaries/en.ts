@@ -5,6 +5,7 @@ export const en: Dictionary = {
     home: "Home",
     tours: "Tours",
     fleet: "Fleet",
+    rates: "Rates",
     booking: "Book",
     contact: "Contact",
     terms: "Terms",
@@ -132,6 +133,135 @@ export const en: Dictionary = {
       endBeforeStart: "The end date must come after the start date.",
       capacity: "That vehicle can't carry that many passengers.",
     },
+  },
+  rates: {
+    title: "Rates",
+    subtitle:
+      "Fixed prices, per vehicle and not per person. No hidden fees, no surprises on arrival.",
+    eyebrow: "Clear pricing",
+    transfersTitle: "Point-to-point transfers",
+    transfersSubtitle:
+      "The price is per vehicle: whether two of you travel or six, the fare is the same.",
+    route: "Route",
+    searchLabel: "Search by destination",
+    searchPlaceholder: "Punta Cana, Samaná, airport…",
+    noResults: "We couldn't find that route. Message us and we'll quote it right away.",
+    duration: "Approx. time",
+    minutes: "min",
+    km: "km",
+    perVehicle: "per vehicle",
+    consult: "Ask us",
+    empty:
+      "We are updating our rates. Message us on WhatsApp and we'll quote your trip right away.",
+    toursTitle: "Tours",
+    toursSubtitle: "Price per person, including transport, guide and entrance fees.",
+    rentalTitle: "Daily rental with driver",
+    rentalSubtitle: "The vehicle and driver at your disposal for the whole day.",
+    quote: {
+      title: "Work out your transfer",
+      subtitle: "Pick the route and the vehicle — the price appears instantly.",
+      route: "Where are you going?",
+      vehicle: "Vehicle type",
+      pickRoute: "Choose a route",
+      total: "Transfer price",
+      unavailable: "That vehicle doesn't cover this route. Try another one or message us.",
+      noPrice: "We haven't published the price for this route yet. Message us and we'll quote it right away.",
+      cta: "Book this transfer",
+      whatsapp: "Quote on WhatsApp",
+      upTo: "up to",
+    },
+    includedTitle: "Every rate includes",
+    included: [
+      "Professional driver and fuel",
+      "Tolls and vehicle insurance",
+      "Air conditioning and complimentary water",
+      "Flight tracking on airport transfers",
+    ],
+    notIncludedTitle: "Not included",
+    notIncluded: ["Entrance fees and meals, unless stated", "Gratuities for the driver or guide"],
+    notesTitle: "Before you book",
+    notes: [
+      "The final price is confirmed on WhatsApp before any payment. Nothing is charged online.",
+      "Cancelling more than 48 hours in advance is free of charge.",
+      "We wait 60 minutes free of charge at the airport, and 15 minutes at hotels and addresses.",
+      "Need a child seat or travelling with oversized luggage? Tell us when booking and we'll have it ready.",
+    ],
+  },
+  howItWorks: {
+    title: "Booking is this simple",
+    subtitle: "Three steps, and nothing to pay up front.",
+    steps: [
+      {
+        title: "Choose and send",
+        description:
+          "Pick the service, the date and the vehicle. The calendar only shows the days we have free.",
+      },
+      {
+        title: "We confirm",
+        description:
+          "You get your booking code and we message you on WhatsApp with the vehicle, the time and the final price.",
+      },
+      {
+        title: "We pick you up",
+        description:
+          "The driver meets you at the agreed spot. If your flight is delayed, we adjust the time at no cost.",
+      },
+    ],
+  },
+  faq: {
+    title: "Frequently asked questions",
+    subtitle: "What people ask us most before booking.",
+    items: [
+      {
+        question: "Do I have to pay anything online?",
+        answer:
+          "No. The website charges nothing: the form sends a request, and payment is arranged directly with us when the booking is confirmed.",
+      },
+      {
+        question: "Is the price per person or per vehicle?",
+        answer:
+          "Transfers and daily rentals are charged per vehicle, whether two of you travel or six. Tours are charged per person.",
+      },
+      {
+        question: "What happens if my flight is delayed?",
+        answer:
+          "If you give us your flight number we track it and adjust the pickup time at no extra cost. We also include 60 minutes of complimentary waiting time at the airport.",
+      },
+      {
+        question: "Can I cancel or change the date?",
+        answer:
+          "Cancelling more than 48 hours in advance is free. Under 24 hours a charge of up to 50% may apply. Date changes depend on availability.",
+      },
+      {
+        question: "What does the price include?",
+        answer:
+          "Driver, fuel, tolls and vehicle insurance. It does not include entrance fees, meals or gratuities unless stated in the service description.",
+      },
+      {
+        question: "Do you have child seats?",
+        answer:
+          "Yes, but please request them when booking so we have them ready. Minors must travel with a responsible adult.",
+      },
+      {
+        question: "What if we're a large group?",
+        answer:
+          "We have minivans and a coach. If the group doesn't fit in one vehicle, we arrange the trip with several. Message us on WhatsApp with the number of passengers.",
+      },
+      {
+        question: "How far in advance should I book?",
+        answer:
+          "The earlier the better, especially in high season. Even so, we accept requests one day ahead and, if we have availability, we sort it out same-day on WhatsApp.",
+      },
+    ],
+  },
+  coverage: {
+    title: "Where we take you",
+    subtitle: "We cover the country's main tourist destinations.",
+    note: "Your destination not on the list? Message us — we drive anywhere in the country.",
+  },
+  testimonials: {
+    title: "What our customers say",
+    subtitle: "Verified Google reviews.",
   },
   why: {
     title: "Why travel with us?",

@@ -15,16 +15,33 @@ panel de administración.
 | --- | --- |
 | Reservas en línea (3 servicios) | `/es/reservar`, `/en/booking` |
 | Calendario con disponibilidad real | `src/lib/availability.ts` + `src/components/booking/calendar.tsx` |
+| **Página de tarifas con cotizador** | `/es/tarifas`, `/en/rates` |
+| **Panel con métricas, ingresos y agenda** | Panel → Resumen |
+| **Calendario mensual del negocio** | Panel → Calendario |
+| **Tarifas por ruta editables** | Panel → Tarifas |
+| **Exportación de reservas a CSV** | Panel → Reservas → Descargar CSV |
+| **Subida de fotos desde el panel** | Panel → Vehículos / Excursiones |
 | Bloqueo de feriados y días libres | Panel → Calendario |
 | Alta/edición de vehículos | Panel → Vehículos |
 | Alta/edición de excursiones | Panel → Excursiones |
 | Historial permanente de reservas | Tabla `bookings` en Supabase |
+| Preguntas frecuentes (con JSON-LD) | `src/i18n/dictionaries/*.ts` → `faq` |
 | Términos y condiciones (RNC) | `src/content/terms.ts` |
 | WhatsApp Business integrado | Botón flotante, fichas y confirmaciones |
 | SEO bilingüe (hreflang, sitemap, JSON-LD) | `src/app/sitemap.ts`, layout del sitio |
 
 Los tres servicios reservables son **traslados** punto a punto, **excursiones**
 y **renta de vehículo con chofer por día** (con rango de fechas).
+
+### El panel, sección por sección
+
+| Sección | Para qué sirve |
+| --- | --- |
+| **Resumen** | Pendientes por confirmar, servicios de los próximos 7 días, ingresos del mes contra el anterior, solicitudes por día (30 días), agenda de hoy y mañana, carga de la flota y excursiones más pedidas. Avisa arriba si hay reservas pendientes cuya fecha ya pasó. |
+| **Reservas** | Lista con contador en cada pestaña, búsqueda por nombre/código/teléfono/correo, filtro por servicio y rango de fechas, paginación y descarga en CSV. Cada ficha confirma, cancela, asigna vehículo, fija el precio final y abre WhatsApp con el mensaje ya escrito. |
+| **Calendario** | Rejilla del mes con lo reservado cada día, los días cerrados y los vehículos en mantenimiento. Se navega mes a mes y desde ahí se bloquean o desbloquean fechas. |
+| **Tarifas** | Precio de cada ruta por tipo de vehículo. Lo que se marca como «destacada» sale en la portada. |
+| **Vehículos / Excursiones** | Catálogo, con subida de fotos directa al bucket `media`. |
 
 ---
 
@@ -35,13 +52,39 @@ y **renta de vehículo con chofer por día** (con rango de fechas).
 > ejemplo, el registro público desactivado y un usuario de panel creado. Esta
 > sección queda como referencia para reconstruirlo desde cero.
 
+### 2.0 ⚠️ Pendiente en el proyecto que ya está en producción
+
+La sección de **Tarifas** (panel y sitio) necesita una tabla nueva. En el
+proyecto `Heidy - Transporte`, que ya existe, hay que ejecutar **una sola vez**:
+
+> **Supabase → SQL Editor → New query** → pegar
+> [`supabase/migrations/2026-07-26-transfer-routes.sql`](supabase/migrations/2026-07-26-transfer-routes.sql)
+> → Run.
+
+Crea la tabla `transfer_routes` y deja listo el bucket `media` para subir fotos
+desde el panel. No toca ni borra nada de lo que ya hay. Hasta que se ejecute, el
+panel avisa en Tarifas y el sitio simplemente no muestra esa sección.
+
+**Estado: ya ejecutada** (26/07/2026). La tabla existe, con RLS activo y las
+diez rutas más habituales cargadas **sin precio** desde
+[`supabase/seed-routes.sql`](supabase/seed-routes.sql) — origen, destino,
+distancia y duración son datos geográficos, los precios los pone el cliente.
+Mientras un precio esté vacío el sitio muestra «Consultar» en lugar de una
+cifra. **Siguiente paso del cliente: rellenarlos en Panel → Tarifas.**
+
+> 🚫 **No ejecutar `seed.sql` sobre el proyecto en producción.** Ese archivo es
+> para un proyecto nuevo y vacío: allí no actualizaría el catálogo real (Toyota
+> Fortuner, Hyundai H1, Toyota Coaster, Saona, Ciudad Colonial, Los Haitises),
+> sino que añadiría vehículos y excursiones inventados junto a los del cliente.
+
 ### 2.1 Crear el proyecto en Supabase
 
 1. Crear un proyecto en [supabase.com](https://supabase.com).
 2. Abrir **SQL Editor → New query**, pegar el contenido de
-   [`supabase/schema.sql`](supabase/schema.sql) y ejecutar.
+   [`supabase/schema.sql`](supabase/schema.sql) y ejecutar. Incluye ya la tabla
+   de tarifas, así que un proyecto nuevo no necesita la migración de §2.0.
 3. Opcional: ejecutar [`supabase/seed.sql`](supabase/seed.sql) para cargar
-   vehículos y excursiones de ejemplo.
+   vehículos, excursiones y tarifas de ejemplo.
 
 ### 2.2 Crear el usuario del panel
 
@@ -97,6 +140,16 @@ Antes de publicar hay que actualizar ahí:
 - `googleMapsUrl` y `googleMapsEmbed` — enlace y `src` del iframe de la ficha de
   Google Maps (ver §6)
 - `minLeadDays` — antelación mínima para reservar (por defecto 1 día)
+- `trust` — **las cifras de la portada** (años de experiencia, viajes
+  completados, valoración). ⚠️ Son afirmaciones públicas sobre el negocio:
+  **hay que confirmarlas con el cliente**. Cualquiera que se deje vacía (`""`)
+  desaparece de la portada en lugar de mostrar un número inventado.
+- `testimonials` — reseñas de la portada. **Viene vacío a propósito**: publicar
+  testimonios inventados engaña al visitante y Google penaliza las reseñas
+  falsas. Rellenar solo con reseñas reales de la ficha de Google. Mientras esté
+  vacío, en su lugar se muestra el mapa y el botón para dejar reseña.
+- `serviceAreas` — zonas donde se presta servicio; salen en la portada y ayudan
+  al posicionamiento local
 
 Los textos del sitio están en `src/i18n/dictionaries/es.ts` y `en.ts`. Si falta
 una clave en inglés, el proyecto **no compila**: es imposible publicar algo a
@@ -235,19 +288,28 @@ src/
       page.tsx              Inicio
       tours/[slug]/         Excursiones
       fleet/                Flota
+      rates/                Tarifas + cotizador
       booking/success/      Reserva + confirmación
       contact/  terms/
-    (admin)/admin/          Panel (Reservas, Calendario, Vehículos, Excursiones)
+    (admin)/admin/          Panel
+      page.tsx              Resumen (métricas, agenda, gráficos)
+      bookings/             Lista + filtros; export/route.ts genera el CSV
+      calendar/  rates/  vehicles/  tours/
     actions/                Server Actions (booking.ts, admin.ts)
     api/availability/       Días no reservables para el calendario
-  components/               UI: header, footer, tarjetas, calendario, formulario
+  components/
+    site/                   Header, footer, tarjetas, secciones, cotizador
+    booking/                Formulario y calendario de reserva
+    admin/                  Métricas, gráficos, fichas y subida de fotos
   config/site.ts            ← datos del negocio
   content/terms.ts          ← términos y condiciones
   i18n/                     Diccionarios es/en y rutas por idioma
-  lib/                      Supabase, disponibilidad, fechas, formato
+  lib/                      Supabase, disponibilidad, fechas, formato,
+                            estadísticas del panel, filtros de reservas
   middleware.ts             Idioma por defecto + protección del panel
 supabase/
-  schema.sql                Tablas, RLS, Storage
+  schema.sql                Tablas, RLS, Storage (proyecto nuevo)
+  migrations/               Cambios sobre un proyecto ya en producción
   seed.sql                  Datos de ejemplo
 ```
 
@@ -258,6 +320,31 @@ reescrituras de `next.config.ts`, sin duplicar componentes.
 
 ## 9. Subir fotos
 
-**Supabase → Storage → bucket `media`** (lo crea `schema.sql`). Subir la imagen,
-copiar la URL pública y pegarla en el campo *URL de la foto* del vehículo o la
-excursión en el panel. Recomendado: JPG de 1200×675 px, menos de 300 KB.
+Desde el panel, en la ficha del vehículo o de la excursión: **Foto → Elegir
+archivo**. La imagen se sube sola al bucket `media` de Supabase Storage y el
+campo queda relleno. También se puede pegar la URL de una foto alojada en otro
+sitio.
+
+Recomendado: JPG de 1200×675 px, menos de 300 KB. El límite son 5 MB.
+
+Si al subir aparece un error, es que falta el bucket `media`: se crea ejecutando
+la migración de §2.0.
+
+---
+
+## 10. Precios
+
+Hay tres precios distintos y cada uno se edita en su sitio:
+
+| Precio | Dónde se edita | Dónde se ve |
+| --- | --- | --- |
+| Traslado por ruta | Panel → **Tarifas** | Página de tarifas, portada, cotizador |
+| Excursión, por persona | Panel → Excursiones | Ficha de la excursión, tarifas |
+| Renta por día | Panel → Vehículos → *Tarifa por día* | Flota, tarifas |
+
+El campo *Tarifa base de traslado* del vehículo es el que usa el formulario para
+estimar un traslado cuando el cliente no viene desde una ruta concreta.
+
+Nada de esto se cobra en línea: son precios de referencia y el monto final se
+acuerda por WhatsApp, tal como se definió con el cliente. Eso está dicho de
+forma explícita en la página de tarifas y en el resumen del formulario.

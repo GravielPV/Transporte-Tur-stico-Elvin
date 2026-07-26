@@ -1,11 +1,20 @@
 import { createClient } from "@/lib/supabase/server";
 import { deleteTour, saveTour } from "@/app/actions/admin";
 import { site } from "@/config/site";
+import { FlashBanner } from "@/components/admin/ui";
+import { ImageField } from "@/components/admin/image-field";
 import type { Tour } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminToursPage() {
+export const metadata = { title: "Excursiones" };
+
+export default async function AdminToursPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ flash?: string }>;
+}) {
+  const { flash } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.from("tours").select("*").order("sort_order");
   const tours = (data ?? []) as Tour[];
@@ -16,6 +25,8 @@ export default async function AdminToursPage() {
       <p className="mt-1 max-w-2xl text-sm text-slate-500">
         Cada excursión tiene su propia página y aparece en el formulario de reservas.
       </p>
+
+      <FlashBanner flash={flash} />
 
       <details className="mt-8 rounded-card border border-slate-200 bg-white">
         <summary className="cursor-pointer px-6 py-4 font-semibold text-sea-800">
@@ -117,9 +128,13 @@ function TourForm({ tour }: { tour?: Tour }) {
             className="field"
           />
         </div>
-        <div>
-          <label className="field-label">URL de la foto</label>
-          <input name="image_url" defaultValue={tour?.image_url ?? ""} className="field" />
+        <div className="sm:col-span-2">
+          <ImageField
+            name="image_url"
+            defaultValue={tour?.image_url}
+            folder="excursiones"
+            label="Foto de la excursión"
+          />
         </div>
 
         <div>

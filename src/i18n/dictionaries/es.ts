@@ -8,6 +8,7 @@ export const es = {
     home: "Inicio",
     tours: "Excursiones",
     fleet: "Flota",
+    rates: "Tarifas",
     booking: "Reservar",
     contact: "Contacto",
     terms: "Términos",
@@ -137,6 +138,136 @@ export const es = {
       endBeforeStart: "La fecha de fin debe ser posterior a la de inicio.",
       capacity: "Ese vehículo no tiene capacidad para esa cantidad de pasajeros.",
     },
+  },
+  rates: {
+    title: "Tarifas",
+    subtitle:
+      "Precios cerrados, por vehículo y no por persona. Sin cargos ocultos ni sorpresas al llegar.",
+    eyebrow: "Precios claros",
+    transfersTitle: "Traslados punto a punto",
+    transfersSubtitle:
+      "El precio es por vehículo: viajen dos personas o seis, la tarifa es la misma.",
+    route: "Ruta",
+    searchLabel: "Buscar por destino",
+    searchPlaceholder: "Punta Cana, Samaná, aeropuerto…",
+    noResults: "No encontramos esa ruta. Escríbenos y te la cotizamos al momento.",
+    duration: "Tiempo aprox.",
+    minutes: "min",
+    km: "km",
+    perVehicle: "por vehículo",
+    consult: "Consultar",
+    empty:
+      "Estamos actualizando las tarifas. Escríbenos por WhatsApp y te damos el precio al momento.",
+    toursTitle: "Excursiones",
+    toursSubtitle: "Precio por persona, con transporte, guía y entradas incluidas.",
+    rentalTitle: "Renta por día con chofer",
+    rentalSubtitle: "El vehículo y el chofer a tu disposición durante toda la jornada.",
+    quote: {
+      title: "Calcula tu traslado",
+      subtitle: "Elige la ruta y el vehículo: el precio sale al instante.",
+      route: "¿A dónde vas?",
+      vehicle: "Tipo de vehículo",
+      pickRoute: "Elige una ruta",
+      total: "Precio del traslado",
+      unavailable: "Ese vehículo no cubre esta ruta. Prueba con otro o escríbenos.",
+      /** Cuando la ruta existe pero todavía no tiene ningún precio publicado. */
+      noPrice: "Todavía no hemos publicado el precio de esta ruta. Escríbenos y te lo damos al momento.",
+      cta: "Reservar este traslado",
+      whatsapp: "Cotizar por WhatsApp",
+      upTo: "hasta",
+    },
+    includedTitle: "Todas las tarifas incluyen",
+    included: [
+      "Chofer profesional y combustible",
+      "Peajes y seguro del vehículo",
+      "Aire acondicionado y agua de cortesía",
+      "Seguimiento del vuelo en traslados de aeropuerto",
+    ],
+    notIncludedTitle: "No incluyen",
+    notIncluded: ["Entradas y comidas, salvo que se indique", "Propinas al chofer o al guía"],
+    notesTitle: "Antes de reservar",
+    notes: [
+      "El precio final se confirma por WhatsApp antes de cualquier pago. No se cobra nada en línea.",
+      "Cancelar con más de 48 horas de antelación no tiene ningún cargo.",
+      "En el aeropuerto esperamos 60 minutos sin costo; en hoteles y domicilios, 15 minutos.",
+      "¿Necesitas silla para niños o llevas equipaje voluminoso? Avísanos al reservar y lo preparamos.",
+    ],
+  },
+  howItWorks: {
+    title: "Reservar es así de simple",
+    subtitle: "Tres pasos y sin pagar nada por adelantado.",
+    steps: [
+      {
+        title: "Elige y envía",
+        description:
+          "Escoge el servicio, la fecha y el vehículo. El calendario solo muestra los días que tenemos libres.",
+      },
+      {
+        title: "Te confirmamos",
+        description:
+          "Recibes tu código de reserva y te escribimos por WhatsApp con el vehículo, la hora y el precio final.",
+      },
+      {
+        title: "Te recogemos",
+        description:
+          "El chofer llega al punto acordado. Si tu vuelo se retrasa, ajustamos la hora sin costo.",
+      },
+    ],
+  },
+  faq: {
+    title: "Preguntas frecuentes",
+    subtitle: "Lo que más nos preguntan antes de reservar.",
+    items: [
+      {
+        question: "¿Tengo que pagar algo por internet?",
+        answer:
+          "No. El sitio no cobra nada: el formulario envía una solicitud y el pago se acuerda directamente con nosotros al confirmar la reserva.",
+      },
+      {
+        question: "¿El precio es por persona o por vehículo?",
+        answer:
+          "Los traslados y la renta por día se cobran por vehículo, viajen dos personas o seis. Las excursiones sí se cobran por persona.",
+      },
+      {
+        question: "¿Qué pasa si mi vuelo se retrasa?",
+        answer:
+          "Si nos das el número de vuelo, lo monitoreamos y ajustamos la hora de recogida sin costo adicional. Además incluimos 60 minutos de espera de cortesía en el aeropuerto.",
+      },
+      {
+        question: "¿Puedo cancelar o cambiar la fecha?",
+        answer:
+          "Cancelar con más de 48 horas de antelación no tiene ningún cargo. Con menos de 24 horas puede aplicarse un cargo de hasta el 50 %. Los cambios de fecha dependen de la disponibilidad.",
+      },
+      {
+        question: "¿Qué incluye el precio?",
+        answer:
+          "Chofer, combustible, peajes y seguro del vehículo. No incluye entradas, comidas ni propinas, salvo que se indique en la descripción del servicio.",
+      },
+      {
+        question: "¿Llevan sillas para niños?",
+        answer:
+          "Sí, pero hay que pedirlas al reservar para tenerlas listas. Los menores deben viajar acompañados de un adulto responsable.",
+      },
+      {
+        question: "¿Y si somos un grupo grande?",
+        answer:
+          "Tenemos minivans y autobús. Si el grupo no cabe en un solo vehículo, organizamos el viaje con varios. Escríbenos por WhatsApp con el número de pasajeros.",
+      },
+      {
+        question: "¿Con cuánta antelación debo reservar?",
+        answer:
+          "Cuanto antes, mejor, sobre todo en temporada alta. Aun así aceptamos solicitudes con un día de antelación y, si hay disponibilidad, resolvemos el mismo día por WhatsApp.",
+      },
+    ],
+  },
+  coverage: {
+    title: "Dónde te llevamos",
+    subtitle: "Cubrimos los principales destinos turísticos del país.",
+    note: "¿Tu destino no está en la lista? Escríbenos: llegamos a todo el país.",
+  },
+  testimonials: {
+    title: "Lo que dicen nuestros clientes",
+    subtitle: "Reseñas verificadas en Google.",
   },
   why: {
     title: "¿Por qué viajar con nosotros?",

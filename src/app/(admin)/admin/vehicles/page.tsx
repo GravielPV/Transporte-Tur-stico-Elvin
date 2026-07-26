@@ -1,18 +1,21 @@
 import { createClient } from "@/lib/supabase/server";
 import { deleteVehicle, saveVehicle } from "@/app/actions/admin";
 import { site } from "@/config/site";
-import type { Vehicle } from "@/lib/types";
+import { CATEGORY_LABEL } from "@/lib/labels";
+import { FlashBanner } from "@/components/admin/ui";
+import { ImageField } from "@/components/admin/image-field";
+import { VEHICLE_CATEGORIES, type Vehicle } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORIES = [
-  { value: "sedan", label: "Sedán" },
-  { value: "suv", label: "SUV" },
-  { value: "minivan", label: "Minivan" },
-  { value: "bus", label: "Autobús" },
-];
+export const metadata = { title: "Vehículos" };
 
-export default async function AdminVehiclesPage() {
+export default async function AdminVehiclesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ flash?: string }>;
+}) {
+  const { flash } = await searchParams;
   const supabase = await createClient();
   // Incluye los desactivados: el panel es la única forma de reactivarlos.
   const { data } = await supabase.from("vehicles").select("*").order("sort_order");
@@ -25,6 +28,8 @@ export default async function AdminVehiclesPage() {
         Añade un vehículo nuevo cuando amplíes la flota. Los desactivados dejan de aparecer en el
         sitio pero conservan su historial de reservas.
       </p>
+
+      <FlashBanner flash={flash} />
 
       <details className="mt-8 rounded-card border border-slate-200 bg-white">
         <summary className="cursor-pointer px-6 py-4 font-semibold text-sea-800">
@@ -75,9 +80,9 @@ function VehicleForm({ vehicle }: { vehicle?: Vehicle }) {
         <div>
           <label className="field-label">Categoría</label>
           <select name="category" defaultValue={vehicle?.category ?? "suv"} className="field">
-            {CATEGORIES.map((category) => (
-              <option key={category.value} value={category.value}>
-                {category.label}
+            {VEHICLE_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {CATEGORY_LABEL[category]}
               </option>
             ))}
           </select>
@@ -158,12 +163,11 @@ function VehicleForm({ vehicle }: { vehicle?: Vehicle }) {
         </div>
 
         <div className="sm:col-span-2">
-          <label className="field-label">URL de la foto</label>
-          <input
+          <ImageField
             name="image_url"
-            defaultValue={vehicle?.image_url ?? ""}
-            placeholder="https://…/storage/v1/object/public/media/vehiculo.jpg"
-            className="field"
+            defaultValue={vehicle?.image_url}
+            folder="vehiculos"
+            label="Foto del vehículo"
           />
         </div>
 

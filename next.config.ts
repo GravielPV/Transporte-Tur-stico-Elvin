@@ -8,6 +8,7 @@ import type { NextConfig } from "next";
  */
 const spanishRoutes: Record<string, string> = {
   flota: "fleet",
+  tarifas: "rates",
   reservar: "booking",
   contacto: "contact",
   terminos: "terms",

@@ -25,7 +25,13 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ service?: string; vehicle?: string; tour?: string }>;
+  searchParams: Promise<{
+    service?: string;
+    vehicle?: string;
+    tour?: string;
+    pickup?: string;
+    dropoff?: string;
+  }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

@@ -44,6 +44,55 @@ export const site = {
   minLeadDays: 1,
   /** Ventana máxima de reserva hacia el futuro, en días. */
   maxAdvanceDays: 365,
+
+  /**
+   * Cifras de confianza de la portada.
+   *
+   * ⚠️ TODO CONFIRMAR CON EL CLIENTE. Son afirmaciones públicas sobre el
+   * negocio: si no son ciertas, engañan al visitante. Cualquiera que se deje
+   * vacía ("") desaparece de la portada en lugar de mostrar un número
+   * inventado.
+   */
+  trust: {
+    years: "10+", // años de experiencia
+    trips: "5,000+", // viajes completados
+    rating: "4.9", // media de Google; "" = se oculta el bloque de estrellas
+    reviewCount: "", // nº de reseñas de Google, ej. "127"
+  },
+
+  /**
+   * Reseñas de clientes para la portada.
+   *
+   * Se deja VACÍO a propósito: publicar testimonios inventados es engañoso y
+   * además Google penaliza las reseñas falsas. Rellenar solo con reseñas
+   * reales —copiadas de la ficha de Google Business o autorizadas por el
+   * cliente—. Mientras esté vacío, la sección no se muestra.
+   */
+  testimonials: [] as {
+    name: string;
+    origin: string;
+    rating: number;
+    text: { es: string; en: string };
+  }[],
+
+  /**
+   * Zonas donde se presta servicio. Aparecen en la portada y ayudan al SEO
+   * local ("transporte turístico Bávaro", "traslado aeropuerto Punta Cana").
+   */
+  serviceAreas: [
+    "Punta Cana",
+    "Bávaro",
+    "Uvero Alto",
+    "La Romana",
+    "Bayahíbe",
+    "Santo Domingo",
+    "Boca Chica",
+    "Juan Dolio",
+    "Samaná",
+    "Las Terrenas",
+    "Puerto Plata",
+    "Miches",
+  ],
 } as const;
 
 export function whatsappLink(message: string) {

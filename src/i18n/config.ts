@@ -16,6 +16,7 @@ export const routes = {
   home: { es: "", en: "" },
   tours: { es: "tours", en: "tours" },
   fleet: { es: "flota", en: "fleet" },
+  rates: { es: "tarifas", en: "rates" },
   booking: { es: "reservar", en: "booking" },
   contact: { es: "contacto", en: "contact" },
   terms: { es: "terminos", en: "terms" },

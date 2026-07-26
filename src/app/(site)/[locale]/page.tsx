@@ -2,16 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, path, type Locale } from "@/i18n/config";
-import { getTours, getVehicles } from "@/lib/queries";
+import { getTours, getTransferRoutes, getVehicles } from "@/lib/queries";
 import { site, whatsappLink } from "@/config/site";
 import { TourCard, VehicleCard } from "@/components/site/cards";
+import {
+  Coverage,
+  Faq,
+  FeaturedRates,
+  HowItWorks,
+  Testimonials,
+  TrustStats,
+  faqJsonLd,
+} from "@/components/site/sections";
 import {
   ArrowRightIcon,
   CalendarIcon,
   CarIcon,
   CheckIcon,
   MapPinIcon,
-  StarIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 
@@ -27,12 +35,29 @@ export default async function HomePage({
   const typedLocale = locale as Locale;
   const dict = getDictionary(typedLocale);
 
-  const [tours, vehicles] = await Promise.all([getTours(), getVehicles()]);
+  const [tours, vehicles, routes] = await Promise.all([
+    getTours(),
+    getVehicles(),
+    getTransferRoutes(),
+  ]);
+
+  // Las destacadas son las que el cliente marca en el panel; si no ha marcado
+  // ninguna, se muestran las primeras por orden en lugar de dejar el hueco.
+  const featured = routes.filter((route) => route.featured);
+  const homeRoutes = (featured.length > 0 ? featured : routes).slice(0, 6);
 
   const services = [
-    { key: "transfer" as const, icon: MapPinIcon, href: `${path("booking", typedLocale)}?service=transfer` },
+    {
+      key: "transfer" as const,
+      icon: MapPinIcon,
+      href: `${path("booking", typedLocale)}?service=transfer`,
+    },
     { key: "tour" as const, icon: CalendarIcon, href: path("tours", typedLocale) },
-    { key: "daily_rental" as const, icon: CarIcon, href: `${path("booking", typedLocale)}?service=daily_rental` },
+    {
+      key: "daily_rental" as const,
+      icon: CarIcon,
+      href: `${path("booking", typedLocale)}?service=daily_rental`,
+    },
   ];
 
   return (
@@ -60,25 +85,14 @@ export default async function HomePage({
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <Link
-                href={path("tours", typedLocale)}
+                href={path("rates", typedLocale)}
                 className="btn border border-white/25 text-white hover:bg-white/10"
               >
-                {dict.hero.ctaSecondary}
+                {dict.rates.title}
               </Link>
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-8">
-              {[
-                { value: "10+", label: dict.hero.stats.years },
-                { value: "5,000+", label: dict.hero.stats.trips },
-                { value: "4.9★", label: dict.hero.stats.rating },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <dt className="text-2xl font-bold text-white">{stat.value}</dt>
-                  <dd className="mt-1 text-xs text-sea-300">{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
+            <TrustStats dict={dict} />
           </div>
 
           {/* Tarjeta de reserva rápida */}
@@ -147,6 +161,12 @@ export default async function HomePage({
         </div>
       </section>
 
+      {/* ---------------- Tarifas destacadas ---------------- */}
+      <FeaturedRates routes={homeRoutes} locale={typedLocale} dict={dict} />
+
+      {/* ---------------- Cómo funciona ---------------- */}
+      <HowItWorks dict={dict} />
+
       {/* ---------------- Excursiones destacadas ---------------- */}
       {tours.length > 0 && (
         <section className="bg-slate-50 py-20">
@@ -213,70 +233,42 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ---------------- Reseñas / Google Maps ---------------- */}
-      <section className="container-page py-20">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <h2 className="section-title">{dict.reviews.title}</h2>
-            <p className="mt-3 text-lg text-slate-600">{dict.reviews.subtitle}</p>
-            <div className="mt-5 flex items-center gap-2 text-sand-500">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <StarIcon key={index} className="h-5 w-5" />
-              ))}
-              <span className="ml-2 text-sm font-semibold text-slate-700">4.9 / 5</span>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href={site.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                {dict.reviews.cta}
-              </a>
-              <a
-                href={site.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-              >
-                {dict.reviews.leaveReview}
-              </a>
-            </div>
-          </div>
+      {/* ---------------- Cobertura ---------------- */}
+      <Coverage dict={dict} locale={typedLocale} />
 
-          <div className="overflow-hidden rounded-card border border-slate-200 bg-slate-100">
-            {site.googleMapsEmbed ? (
-              <iframe
-                src={site.googleMapsEmbed}
-                title="Google Maps"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-80 w-full border-0"
-              />
-            ) : (
-              <div className="flex h-80 flex-col items-center justify-center gap-3 text-slate-500">
-                <MapPinIcon className="h-8 w-8" />
-                <p className="max-w-xs text-center text-sm">
-                  {site.address}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      {/* ---------------- Reseñas ---------------- */}
+      <Testimonials dict={dict} locale={typedLocale} />
+
+      {/* ---------------- Preguntas frecuentes ---------------- */}
+      <Faq dict={dict} />
 
       {/* ---------------- CTA final ---------------- */}
       <section className="container-page pb-8">
         <div className="rounded-card bg-gradient-to-br from-sea-700 to-sea-900 px-8 py-14 text-center text-white">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{dict.hero.title}</h2>
           <p className="mx-auto mt-3 max-w-xl text-sea-100">{dict.booking.subtitle}</p>
-          <Link href={path("booking", typedLocale)} className="btn-accent mt-8">
-            {dict.hero.ctaPrimary}
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href={path("booking", typedLocale)} className="btn-accent">
+              {dict.hero.ctaPrimary}
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+            <a
+              href={whatsappLink(dict.contact.defaultMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1fb757]"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              {site.whatsappDisplay}
+            </a>
+          </div>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(dict)) }}
+      />
     </>
   );
 }

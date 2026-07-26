@@ -17,6 +17,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const links = [
     { href: path("tours", locale), label: dict.nav.tours },
     { href: path("fleet", locale), label: dict.nav.fleet },
+    { href: path("rates", locale), label: dict.nav.rates },
     { href: path("contact", locale), label: dict.nav.contact },
   ];
 

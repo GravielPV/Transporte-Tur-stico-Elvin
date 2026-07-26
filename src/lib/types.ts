@@ -40,6 +40,50 @@ export interface Tour {
   created_at: string;
 }
 
+/**
+ * Tarifa de traslado punto a punto. Origen y destino son nombres propios
+ * (aeropuertos, zonas hoteleras): se escriben igual en los dos idiomas, así
+ * que no se guardan por idioma. Un precio NULL significa que esa categoría de
+ * vehículo no se ofrece en esa ruta.
+ */
+export interface TransferRoute {
+  id: string;
+  slug: string;
+  origin: string;
+  destination: string;
+  distance_km: number | null;
+  duration_minutes: number | null;
+  price_sedan: number | null;
+  price_suv: number | null;
+  price_minivan: number | null;
+  price_bus: number | null;
+  note_es: string | null;
+  note_en: string | null;
+  featured: boolean;
+  active: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export const VEHICLE_CATEGORIES: VehicleCategory[] = ["sedan", "suv", "minivan", "bus"];
+
+/** Precio de una ruta para una categoría concreta. */
+export function routePrice(
+  route: TransferRoute,
+  category: VehicleCategory,
+): number | null {
+  const value = route[`price_${category}` as const];
+  return value === null || value === undefined ? null : Number(value);
+}
+
+/** Precio más bajo publicado de una ruta — el "desde RD$…" de las tarjetas. */
+export function routeFromPrice(route: TransferRoute): number | null {
+  const prices = VEHICLE_CATEGORIES.map((category) => routePrice(route, category)).filter(
+    (price): price is number => price !== null,
+  );
+  return prices.length > 0 ? Math.min(...prices) : null;
+}
+
 export interface BlockedDate {
   id: string;
   date: string; // YYYY-MM-DD

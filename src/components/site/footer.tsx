@@ -54,6 +54,11 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 {dict.services.transfer.title}
               </Link>
             </li>
+            <li>
+              <Link href={path("rates", locale)} className="hover:text-white">
+                {dict.nav.rates}
+              </Link>
+            </li>
           </ul>
         </div>
 

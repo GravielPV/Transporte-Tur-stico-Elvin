@@ -24,7 +24,18 @@ interface Props {
   dict: Dictionary;
   vehicles: Vehicle[];
   tours: Tour[];
-  initial: { service?: string; vehicle?: string; tour?: string };
+  /**
+   * Valores que llegan por la URL. `pickup` y `dropoff` los rellena la página
+   * de tarifas: quien pulsa «reservar este traslado» ya eligió la ruta, así
+   * que no tiene sentido pedírsela otra vez.
+   */
+  initial: {
+    service?: string;
+    vehicle?: string;
+    tour?: string;
+    pickup?: string;
+    dropoff?: string;
+  };
 }
 
 const SERVICES: ServiceType[] = ["transfer", "tour", "daily_rental"];
@@ -48,8 +59,8 @@ export function BookingForm({ locale, dict, vehicles, tours, initial }: Props) {
   const [endDate, setEndDate] = useState<string | null>(null);
   const [time, setTime] = useState("09:00");
   const [passengers, setPassengers] = useState(2);
-  const [pickup, setPickup] = useState("");
-  const [dropoff, setDropoff] = useState("");
+  const [pickup, setPickup] = useState(initial.pickup ?? "");
+  const [dropoff, setDropoff] = useState(initial.dropoff ?? "");
   const [flight, setFlight] = useState("");
   const [notes, setNotes] = useState("");
   const [name, setName] = useState("");
