@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Tour, Vehicle } from "@/lib/types";
 import { formatMoney } from "@/lib/format";
 import { ClockIcon, LuggageIcon, MapPinIcon, UsersIcon } from "@/components/icons";
+import { RemoteImage } from "@/components/site/remote-image";
 
 /** Marcador de posición cuando todavía no se ha subido una foto. */
 function ImageSlot({ src, alt }: { src: string | null; alt: string }) {
@@ -16,7 +16,7 @@ function ImageSlot({ src, alt }: { src: string | null; alt: string }) {
     );
   }
   return (
-    <Image
+    <RemoteImage
       src={src}
       alt={alt}
       width={640}

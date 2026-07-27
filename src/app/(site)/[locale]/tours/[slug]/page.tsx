@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
@@ -7,6 +6,7 @@ import { isLocale, path, type Locale } from "@/i18n/config";
 import { getTourBySlug } from "@/lib/queries";
 import { formatMoney } from "@/lib/format";
 import { CheckIcon, ClockIcon, MapPinIcon, UsersIcon } from "@/components/icons";
+import { RemoteImage } from "@/components/site/remote-image";
 
 export const revalidate = 300;
 
@@ -69,7 +69,7 @@ export default async function TourDetailPage({ params }: { params: Params }) {
 
           <div className="mt-6 overflow-hidden rounded-card border border-slate-200">
             {tour.image_url ? (
-              <Image
+              <RemoteImage
                 src={tour.image_url}
                 alt={title}
                 width={1200}
