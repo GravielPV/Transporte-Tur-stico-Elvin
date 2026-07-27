@@ -4,6 +4,7 @@ import { site } from "@/config/site";
 import { CATEGORY_LABEL } from "@/lib/labels";
 import { FlashBanner } from "@/components/admin/ui";
 import { ImageField } from "@/components/admin/image-field";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { VEHICLE_CATEGORIES, type Vehicle } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -182,21 +183,21 @@ function VehicleForm({ vehicle }: { vehicle?: Vehicle }) {
         </label>
 
         <div className="flex justify-end sm:col-span-2">
-          <button type="submit" className="btn-primary">
+          <SubmitButton pendingLabel="Guardando…">
             {vehicle ? "Guardar cambios" : "Añadir vehículo"}
-          </button>
+          </SubmitButton>
         </div>
       </form>
 
       {vehicle?.active && (
         <form action={deleteVehicle} className="border-t border-slate-100 pt-4">
           <input type="hidden" name="id" value={vehicle.id} />
-          <button
-            type="submit"
-            className="text-sm font-medium text-red-600 hover:text-red-700 hover:underline"
+          <SubmitButton
+            pendingLabel="Desactivando…"
+            className="inline-flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
           >
             Desactivar vehículo
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

@@ -13,6 +13,7 @@ import {
   todayISO,
 } from "@/lib/dates";
 import { FlashBanner, SERVICE_LABEL } from "@/components/admin/ui";
+import { SubmitButton } from "@/components/admin/submit-button";
 import type { BlockedDate, BookingWithRelations, Vehicle } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -287,9 +288,9 @@ export default async function AdminCalendarPage({
             />
           </div>
 
-          <button type="submit" className="btn-primary mt-6 w-full">
+          <SubmitButton pendingLabel="Bloqueando…" className="btn-primary mt-6 w-full">
             Bloquear
-          </button>
+          </SubmitButton>
           <p className="mt-3 text-xs text-slate-500">
             Si dejas «Hasta» vacío se bloquea solo el día de inicio.
           </p>
@@ -322,12 +323,12 @@ export default async function AdminCalendarPage({
                       name="redirect_to"
                       value={`/admin/calendar?month=${current}`}
                     />
-                    <button
-                      type="submit"
-                      className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                    <SubmitButton
+                      pendingLabel="Desbloqueando…"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60"
                     >
                       Desbloquear
-                    </button>
+                    </SubmitButton>
                   </form>
                 </li>
               ))}

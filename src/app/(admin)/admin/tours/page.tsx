@@ -3,6 +3,7 @@ import { deleteTour, saveTour } from "@/app/actions/admin";
 import { site } from "@/config/site";
 import { FlashBanner } from "@/components/admin/ui";
 import { ImageField } from "@/components/admin/image-field";
+import { SubmitButton } from "@/components/admin/submit-button";
 import type { Tour } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -205,21 +206,21 @@ function TourForm({ tour }: { tour?: Tour }) {
         </label>
 
         <div className="flex justify-end sm:col-span-2">
-          <button type="submit" className="btn-primary">
+          <SubmitButton pendingLabel="Guardando…">
             {tour ? "Guardar cambios" : "Añadir excursión"}
-          </button>
+          </SubmitButton>
         </div>
       </form>
 
       {tour?.active && (
         <form action={deleteTour} className="border-t border-slate-100 pt-4">
           <input type="hidden" name="id" value={tour.id} />
-          <button
-            type="submit"
-            className="text-sm font-medium text-red-600 hover:text-red-700 hover:underline"
+          <SubmitButton
+            pendingLabel="Desactivando…"
+            className="inline-flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
           >
             Desactivar excursión
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

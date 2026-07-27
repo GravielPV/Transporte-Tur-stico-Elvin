@@ -4,6 +4,7 @@ import { site } from "@/config/site";
 import { formatMoney } from "@/lib/format";
 import { CATEGORY_LABEL } from "@/lib/labels";
 import { FlashBanner } from "@/components/admin/ui";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { VEHICLE_CATEGORIES, routeFromPrice, type TransferRoute } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -231,21 +232,21 @@ function RouteForm({ route }: { route?: TransferRoute }) {
             Destacada en la portada
           </label>
 
-          <button type="submit" className="btn-primary ml-auto">
+          <SubmitButton pendingLabel="Guardando…" className="btn-primary ml-auto">
             {route ? "Guardar cambios" : "Añadir ruta"}
-          </button>
+          </SubmitButton>
         </div>
       </form>
 
       {route && (
         <form action={deleteRoute} className="border-t border-slate-100 pt-4">
           <input type="hidden" name="id" value={route.id} />
-          <button
-            type="submit"
-            className="text-sm font-medium text-red-600 hover:text-red-700 hover:underline"
+          <SubmitButton
+            pendingLabel="Eliminando…"
+            className="inline-flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
           >
             Eliminar esta ruta
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

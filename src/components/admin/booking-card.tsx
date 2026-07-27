@@ -12,6 +12,7 @@ import { formatMoney } from "@/lib/format";
 import { amountDue, bookingUrl } from "@/lib/bookings";
 import { site } from "@/config/site";
 import { WhatsAppIcon } from "@/components/icons";
+import { SubmitButton } from "@/components/admin/submit-button";
 import {
   PAYMENT_BADGE,
   PAYMENT_LABEL,
@@ -145,10 +146,10 @@ export function BookingCard({
               <input type="hidden" name="id" value={booking.id} />
               <input type="hidden" name="status" value={status} />
               <input type="hidden" name="redirect_to" value={redirectTo} />
-              <button
-                type="submit"
+              <SubmitButton
+                pendingLabel="Un momento…"
                 className={[
-                  "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                  "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-60",
                   status === "confirmed"
                     ? "bg-emerald-600 text-white hover:bg-emerald-700"
                     : status === "cancelled"
@@ -161,7 +162,7 @@ export function BookingCard({
                   : status === "completed"
                     ? "Marcar completada"
                     : "Cancelar"}
-              </button>
+              </SubmitButton>
             </form>
           ))}
 
@@ -186,9 +187,9 @@ export function BookingCard({
               ))}
             </select>
           </div>
-          <button type="submit" className="btn-secondary px-4 py-2">
+          <SubmitButton pendingLabel="Asignando…" className="btn-secondary px-4 py-2">
             Asignar
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -223,9 +224,9 @@ export function BookingCard({
             placeholder="Chofer asignado, acuerdos de pago…"
           />
         </div>
-        <button type="submit" className="btn-secondary px-4 py-2">
+        <SubmitButton pendingLabel="Guardando…" className="btn-secondary px-4 py-2">
           Guardar
-        </button>
+        </SubmitButton>
       </form>
     </li>
   );
@@ -396,12 +397,12 @@ function PaymentBlock({
                 className="field w-40 py-2"
               />
             </div>
-            <button
-              type="submit"
-              className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            <SubmitButton
+              pendingLabel="Verificando…"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
             >
               Verificar y confirmar
-            </button>
+            </SubmitButton>
           </form>
 
           <form action={rejectPayment} className="flex flex-wrap items-end gap-2">
@@ -418,12 +419,12 @@ function PaymentBlock({
                 placeholder="El monto no coincide, la imagen no se lee…"
               />
             </div>
-            <button
-              type="submit"
-              className="rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            <SubmitButton
+              pendingLabel="Rechazando…"
+              className="inline-flex items-center gap-2 rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
             >
               Rechazar
-            </button>
+            </SubmitButton>
           </form>
 
           {booking.status === "pending" && booking.payment_status === "unpaid" && (
@@ -431,12 +432,12 @@ function PaymentBlock({
               <input type="hidden" name="id" value={booking.id} />
               <input type="hidden" name="hours" value="24" />
               <input type="hidden" name="redirect_to" value={redirectTo} />
-              <button
-                type="submit"
-                className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              <SubmitButton
+                pendingLabel="Ampliando…"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60"
               >
                 {expired ? "Reactivar 24 h" : "Ampliar 24 h"}
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

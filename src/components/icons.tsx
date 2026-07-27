@@ -123,3 +123,10 @@ export const GlobeIcon: Icon = (props) => (
     <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" />
   </svg>
 );
+
+/** Indicador de espera. Gira con `animate-spin`; el arco abierto da la vuelta. */
+export const SpinnerIcon: Icon = (props) => (
+  <svg {...base} aria-hidden="true" {...props}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </svg>
+);

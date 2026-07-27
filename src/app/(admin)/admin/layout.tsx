@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/admin";
 import { site } from "@/config/site";
 import { AdminNav } from "@/components/admin/nav";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -53,12 +54,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   Ver sitio ↗
                 </Link>
                 <form action={signOut}>
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  <SubmitButton
+                    pendingLabel="Saliendo…"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60"
                   >
                     Salir
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
             </div>
