@@ -37,8 +37,8 @@ y **renta de vehículo con chofer por día** (con rango de fechas).
 
 | Sección | Para qué sirve |
 | --- | --- |
-| **Resumen** | Pendientes por confirmar, servicios de los próximos 7 días, ingresos del mes contra el anterior, solicitudes por día (30 días), agenda de hoy y mañana, carga de la flota y excursiones más pedidas. Avisa arriba si hay reservas pendientes cuya fecha ya pasó. |
-| **Reservas** | Lista con contador en cada pestaña, búsqueda por nombre/código/teléfono/correo, filtro por servicio y rango de fechas, paginación y descarga en CSV. Cada ficha confirma, cancela, asigna vehículo, fija el precio final y abre WhatsApp con el mensaje ya escrito. |
+| **Resumen** | Lo primero es el aviso de **comprobantes por revisar**. Después: sin pagar, servicios de los próximos 7 días, ingresos del mes contra el anterior, solicitudes por día (30 días), agenda de hoy y mañana, carga de la flota y excursiones más pedidas. Avisa también de pendientes cuya fecha ya pasó. |
+| **Reservas** | La primera pestaña es **Comprobantes**: la bandeja de trabajo diaria. Cada ficha enseña el screenshot, marca en rojo si el monto declarado no cuadra con lo que había que cobrar, y con un botón verifica el pago y confirma la reserva a la vez. También rechaza el comprobante con un motivo que el cliente lee, amplía el apartado 24 h, asigna vehículo y abre WhatsApp con el mensaje escrito. Contador por pestaña, búsqueda, filtros por servicio y fechas, paginación y descarga CSV. |
 | **Calendario** | Rejilla del mes con lo reservado cada día, los días cerrados y los vehículos en mantenimiento. Se navega mes a mes y desde ahí se bloquean o desbloquean fechas. |
 | **Tarifas** | Precio de cada ruta por tipo de vehículo. Lo que se marca como «destacada» sale en la portada. |
 | **Vehículos / Excursiones** | Catálogo, con subida de fotos directa al bucket `media`. |
@@ -64,6 +64,12 @@ proyecto `Heidy - Transporte`, que ya existe, hay que ejecutar **una sola vez**:
 Crea la tabla `transfer_routes` y deja listo el bucket `media` para subir fotos
 desde el panel. No toca ni borra nada de lo que ya hay. Hasta que se ejecute, el
 panel avisa en Tarifas y el sitio simplemente no muestra esa sección.
+
+Hay una **segunda migración** para el cobro por transferencia:
+[`supabase/migrations/2026-07-27-pagos.sql`](supabase/migrations/2026-07-27-pagos.sql).
+Añade a `bookings` el token de acceso del cliente, el estado del pago, el
+comprobante y la caducidad del apartado, y crea el bucket privado
+`payment-proofs`. **También ejecutada** (27/07/2026).
 
 **Estado: ya ejecutada** (26/07/2026). La tabla existe, con RLS activo y las
 diez rutas más habituales cargadas **sin precio** desde
@@ -236,15 +242,72 @@ detecta y muestra el aviso en lugar de crear una reserva imposible.
 ```
 Cliente rellena el formulario
         ↓
-bookings.status = 'pending'   ← se guarda con código TE-XXXXXX
+status 'pending' · payment_status 'unpaid'      código TE-XXXXXX
+la fecha queda apartada 24 h
         ↓
-Panel → Reservas → "Confirmar" (+ asignar vehículo y precio final)
+Va a su página privada: /es/reserva/TE-XXXXXX?t=<token>
+allí ve el monto, los datos bancarios y transfiere
         ↓
-bookings.status = 'confirmed' ← el día queda ocupado en el calendario
+Sube el screenshot          → payment_status 'proof_submitted'
+        ↓
+Panel → Reservas → Comprobantes → "Verificar y confirmar"
+        ↓
+payment_status 'verified' · status 'confirmed'  ← el día queda ocupado
 ```
 
-No hay cobro en línea: el precio mostrado es un **estimado** y el monto final se
-acuerda por WhatsApp, tal como se definió con el cliente.
+Si el comprobante no sirve, «Rechazar» con un motivo: el cliente lo lee en su
+página y vuelve a subirlo.
+
+**El apartado caduca.** A las 24 h sin comprobante (`site.payment.holdHours`)
+la fecha se libera sola en el calendario: una reserva que nadie paga no puede
+bloquear un día para siempre. Basta con que el cliente suba el comprobante para
+que la fecha se mantenga, aunque el administrador tarde en revisarlo. Desde el
+panel se puede ampliar el plazo 24 h más.
+
+### La página privada del cliente
+
+`/es/reserva/TE-XXXXXX?t=<token>` ↔ `/en/reservation/…`
+
+El código de reserva se dicta por teléfono, así que no sirve como secreto: el
+acceso lo protege un `access_token` (UUID) que va en el enlace. Sin él la
+página no muestra absolutamente nada de la reserva. La tabla `bookings` sigue
+sin ninguna policy para anónimos; la página se sirve desde el servidor tras
+comprobar código + token.
+
+El enlace se le entrega al terminar la reserva y se puede copiar desde ahí para
+mandarlo por WhatsApp. Desde el panel, cada ficha tiene «Ver la página del
+cliente».
+
+### Comprobantes de pago
+
+Van a un bucket **privado** (`payment-proofs`), no al público del catálogo: un
+comprobante lleva el nombre y el número de cuenta de quien paga. No tiene
+ninguna policy para anónimos —la subida entra por una Server Action que valida
+código + token— y el panel los ve mediante URLs firmadas de una hora.
+
+Admite JPG, PNG, WebP, HEIC y PDF hasta 6 MB.
+
+### Cobro
+
+No hay pasarela de pago: se cobra por **transferencia bancaria**. Configuración
+en `site.ts` → `payment`:
+
+- `percentDue` — porcentaje a transferir para apartar. **100 = pago completo
+  por adelantado**, que es lo configurado.
+- `holdHours` — horas que se guarda la fecha sin comprobante (24).
+Las **cuentas bancarias no están en el código**: este repositorio es público y
+un número de cuenta quedaría indexado en GitHub y en el historial de git para
+siempre. Viven en la variable de entorno `PAYMENT_ACCOUNTS` (JSON en una línea,
+ver `.env.example`), que lee `src/lib/payment-accounts.ts` — un módulo
+`server-only`, así que ni por error puede acabar en el bundle del navegador.
+
+Para cambiarlas: **Vercel → Settings → Environment Variables → `PAYMENT_ACCOUNTS`**
+y redesplegar. Si está vacía o mal formada, la página no muestra ninguna cuenta
+y manda al cliente a pedir los datos por WhatsApp: nunca enseña una cuenta a
+medias a la que alguien podría transferir de verdad.
+
+Si el servicio todavía no tiene precio (un traslado sin ruta tarifada), la
+página no inventa un monto: dice que se confirma por WhatsApp.
 
 ---
 
@@ -267,7 +330,14 @@ directo a la ficha: es la vía para acumular reseñas y ganar posiciones locales
 ## 7. Seguridad
 
 - **RLS activo en todas las tablas.** El catálogo (`vehicles`, `tours`,
-  `blocked_dates`) es de lectura pública; la escritura exige sesión.
+  `transfer_routes`, `blocked_dates`) es de lectura pública; la escritura exige
+  sesión.
+- **Los comprobantes de pago viven en un bucket privado** sin ninguna policy
+  para anónimos: ni se listan ni se descargan sin sesión. El panel los abre con
+  URLs firmadas que caducan en una hora.
+- **La página de la reserva exige `access_token`.** El código (TE-XXXXXX) se
+  dicta por teléfono y no vale como secreto; sin el token la página no revela
+  nada, ni siquiera el nombre del cliente.
 - **`bookings` no tiene ninguna policy para usuarios anónimos**, así que nadie
   puede leer ni listar los datos de otros clientes desde el navegador. Las
   reservas se crean desde el servidor con la clave `service_role`, que nunca
@@ -289,7 +359,8 @@ src/
       tours/[slug]/         Excursiones
       fleet/                Flota
       rates/                Tarifas + cotizador
-      booking/success/      Reserva + confirmación
+      booking/              Formulario de reserva
+      reservation/[code]/   Página privada del cliente: pago y comprobante
       contact/  terms/
     (admin)/admin/          Panel
       page.tsx              Resumen (métricas, agenda, gráficos)

@@ -181,7 +181,10 @@ export function BookingForm({ locale, dict, vehicles, tours, initial }: Props) {
       });
 
       if (result.ok) {
-        router.push(`${path("booking", locale)}/success?code=${result.code}`);
+        // Va directo a su página de reserva: ahí están el monto, los datos
+        // bancarios y la subida del comprobante, que es lo que falta por
+        // hacer. Antes se le daba solo el código y se le dejaba a su suerte.
+        router.push(`${path("reservation", locale)}/${result.code}?t=${result.token}`);
         return;
       }
 

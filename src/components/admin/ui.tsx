@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { BookingStatus, ServiceType } from "@/lib/types";
+import type { BookingStatus, PaymentStatus, ServiceType } from "@/lib/types";
 
-export { CATEGORY_LABEL, SERVICE_LABEL, STATUS_LABEL } from "@/lib/labels";
+export { CATEGORY_LABEL, PAYMENT_LABEL, SERVICE_LABEL, STATUS_LABEL } from "@/lib/labels";
 
 /* --------------------------------------------------------------------------
    Colores de estado, en un solo sitio.
@@ -16,6 +16,13 @@ export const STATUS_BADGE: Record<BookingStatus, string> = {
   confirmed: "bg-emerald-100 text-emerald-900",
   cancelled: "bg-red-100 text-red-800",
   completed: "bg-sea-100 text-sea-800",
+};
+
+export const PAYMENT_BADGE: Record<PaymentStatus, string> = {
+  unpaid: "bg-slate-200 text-slate-700",
+  proof_submitted: "bg-sand-100 text-sand-900",
+  verified: "bg-emerald-100 text-emerald-900",
+  rejected: "bg-red-100 text-red-800",
 };
 
 export const SERVICE_BADGE: Record<ServiceType, string> = {
@@ -125,6 +132,9 @@ const FLASH_MESSAGE: Record<string, string> = {
   status_cancelled: "Reserva cancelada.",
   status_completed: "Reserva marcada como completada.",
   status_pending: "Reserva devuelta a pendiente.",
+  payment_verified: "Pago verificado. La reserva queda confirmada.",
+  payment_rejected: "Comprobante rechazado. El cliente ve el motivo en su página.",
+  hold_extended: "Apartado ampliado.",
   error: "No se pudo guardar. Revisa los datos e inténtalo de nuevo.",
 };
 

@@ -1,16 +1,26 @@
 import Link from "next/link";
-import { assignVehicle, updateBookingDetails, updateBookingStatus } from "@/app/actions/admin";
+import {
+  assignVehicle,
+  extendHold,
+  rejectPayment,
+  updateBookingDetails,
+  updateBookingStatus,
+  verifyPayment,
+} from "@/app/actions/admin";
 import { formatDateShort, formatTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
+import { amountDue, bookingUrl } from "@/lib/bookings";
 import { site } from "@/config/site";
 import { WhatsAppIcon } from "@/components/icons";
 import {
+  PAYMENT_BADGE,
+  PAYMENT_LABEL,
   SERVICE_BADGE,
   SERVICE_LABEL,
   STATUS_BADGE,
   STATUS_LABEL,
 } from "@/components/admin/ui";
-import type { BookingStatus, BookingWithRelations, Vehicle } from "@/lib/types";
+import { holdExpired, type BookingStatus, type BookingWithRelations, type Vehicle } from "@/lib/types";
 
 /**
  * Mensaje de WhatsApp ya redactado con los datos de la reserva: el operador
@@ -34,13 +44,18 @@ export function BookingCard({
   booking,
   fleet,
   redirectTo,
+  proofUrl,
 }: {
   booking: BookingWithRelations;
   fleet: Vehicle[];
   redirectTo: string;
+  /** Enlace firmado al comprobante; null si no hay o no se pudo firmar. */
+  proofUrl?: string | null;
 }) {
   const overCapacity =
     booking.vehicle !== null && booking.passengers > booking.vehicle.capacity;
+  const expired = holdExpired(booking);
+  const due = amountDue(booking.quoted_price);
 
   return (
     <li className="rounded-card border border-slate-200 bg-white p-5">
@@ -50,6 +65,9 @@ export function BookingCard({
             <span className="font-mono text-sm font-bold text-sea-900">{booking.code}</span>
             <span className={`badge ${STATUS_BADGE[booking.status]}`}>
               {STATUS_LABEL[booking.status]}
+            </span>
+            <span className={`badge ${PAYMENT_BADGE[booking.payment_status]}`}>
+              {PAYMENT_LABEL[booking.payment_status]}
             </span>
             <span className={`badge ${SERVICE_BADGE[booking.service]}`}>
               {SERVICE_LABEL[booking.service]}
@@ -108,6 +126,16 @@ export function BookingCard({
           {booking.notes}
         </p>
       )}
+
+      {/* ------------------------------ Pago ------------------------------ */}
+      <PaymentBlock
+        booking={booking}
+        redirectTo={redirectTo}
+        proofUrl={proofUrl}
+        due={due}
+        expired={expired}
+      />
+
 
       <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
         {(["confirmed", "completed", "cancelled"] as BookingStatus[])
@@ -200,6 +228,220 @@ export function BookingCard({
         </button>
       </form>
     </li>
+  );
+}
+
+/**
+ * Bloque de pago: comprobante, verificación y rechazo.
+ *
+ * Es la bandeja de trabajo real del administrador —mira el screenshot, cuadra
+ * el monto y aprueba—, así que va destacado y no escondido entre los demás
+ * campos.
+ */
+function PaymentBlock({
+  booking,
+  redirectTo,
+  proofUrl,
+  due,
+  expired,
+}: {
+  booking: BookingWithRelations;
+  redirectTo: string;
+  proofUrl?: string | null;
+  due: number | null;
+  expired: boolean;
+}) {
+  const waiting = booking.payment_status === "proof_submitted";
+  const settled = booking.payment_status === "verified";
+  const link = bookingUrl(booking.code, booking.access_token, booking.locale);
+
+  // El monto declarado por el cliente no siempre coincide con lo que se le
+  // pidió; marcarlo evita aprobar un pago corto por descuido.
+  const mismatch =
+    due !== null &&
+    booking.amount_paid !== null &&
+    Math.abs(Number(booking.amount_paid) - due) > 0.5;
+
+  return (
+    <section
+      className={`mt-4 rounded-xl border p-4 ${
+        waiting
+          ? "border-sand-300 bg-sand-50"
+          : settled
+            ? "border-emerald-200 bg-emerald-50/50"
+            : "border-slate-200 bg-slate-50"
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold text-sea-950">
+          Pago · {PAYMENT_LABEL[booking.payment_status]}
+        </h3>
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-medium text-sea-700 hover:underline"
+        >
+          Ver la página del cliente ↗
+        </a>
+      </div>
+
+      <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-slate-400">A cobrar</dt>
+          <dd className="font-medium text-slate-800">
+            {due === null ? "Sin precio aún" : formatMoney(due, "es")}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-slate-400">Declarado</dt>
+          <dd className={`font-medium ${mismatch ? "text-red-700" : "text-slate-800"}`}>
+            {formatMoney(booking.amount_paid, "es")}
+            {mismatch && " ⚠"}
+          </dd>
+        </div>
+        {booking.payment_reference && (
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-slate-400">Referencia</dt>
+            <dd className="font-mono text-slate-800">{booking.payment_reference}</dd>
+          </div>
+        )}
+        {booking.hold_expires_at && booking.status === "pending" && (
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-slate-400">Apartado</dt>
+            <dd className={`font-medium ${expired ? "text-red-700" : "text-slate-800"}`}>
+              {expired ? "Vencido — fecha liberada" : `hasta ${formatDateShort(booking.hold_expires_at.slice(0, 10), "es")}`}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {mismatch && (
+        <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          El monto declarado no coincide con lo que había que cobrar. Revisa el comprobante
+          antes de confirmar.
+        </p>
+      )}
+
+      {/* Comprobante */}
+      {booking.payment_proof_path ? (
+        <div className="mt-4">
+          {proofUrl ? (
+            <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
+              {booking.payment_proof_path.endsWith(".pdf") ? (
+                <span className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-sea-800 hover:bg-slate-50">
+                  📄 Abrir comprobante (PDF)
+                </span>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={proofUrl}
+                  alt={`Comprobante de la reserva ${booking.code}`}
+                  className="max-h-64 rounded-lg border border-slate-300 bg-white object-contain"
+                />
+              )}
+            </a>
+          ) : (
+            <p className="text-xs text-slate-500">
+              No se pudo abrir el comprobante. Recarga la página.
+            </p>
+          )}
+          {booking.payment_proof_uploaded_at && (
+            <p className="mt-1.5 text-xs text-slate-500">
+              Enviado el{" "}
+              {formatDateShort(booking.payment_proof_uploaded_at.slice(0, 10), "es")}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-slate-500">
+          El cliente todavía no ha subido ningún comprobante.
+        </p>
+      )}
+
+      {booking.payment_note && (
+        <p className="mt-3 rounded-lg bg-white px-3 py-2 text-xs text-slate-600">
+          <span className="font-semibold">Motivo del rechazo: </span>
+          {booking.payment_note}
+        </p>
+      )}
+
+      {/* Acciones */}
+      {!settled && (
+        <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-200 pt-4">
+          <form action={verifyPayment} className="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="id" value={booking.id} />
+            <input type="hidden" name="redirect_to" value={redirectTo} />
+            <div>
+              <label className="field-label text-xs" htmlFor={`paid-${booking.id}`}>
+                Monto recibido ({site.currencySymbol})
+              </label>
+              <input
+                id={`paid-${booking.id}`}
+                name="amount_paid"
+                type="number"
+                step="0.01"
+                defaultValue={booking.amount_paid ?? due ?? ""}
+                className="field w-36 py-2"
+              />
+            </div>
+            <div>
+              <label className="field-label text-xs" htmlFor={`ref-${booking.id}`}>
+                Referencia
+              </label>
+              <input
+                id={`ref-${booking.id}`}
+                name="payment_reference"
+                defaultValue={booking.payment_reference ?? ""}
+                className="field w-40 py-2"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              Verificar y confirmar
+            </button>
+          </form>
+
+          <form action={rejectPayment} className="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="id" value={booking.id} />
+            <input type="hidden" name="redirect_to" value={redirectTo} />
+            <div>
+              <label className="field-label text-xs" htmlFor={`note-${booking.id}`}>
+                Motivo del rechazo (lo ve el cliente)
+              </label>
+              <input
+                id={`note-${booking.id}`}
+                name="payment_note"
+                className="field w-64 py-2"
+                placeholder="El monto no coincide, la imagen no se lee…"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            >
+              Rechazar
+            </button>
+          </form>
+
+          {booking.status === "pending" && booking.payment_status === "unpaid" && (
+            <form action={extendHold}>
+              <input type="hidden" name="id" value={booking.id} />
+              <input type="hidden" name="hours" value="24" />
+              <input type="hidden" name="redirect_to" value={redirectTo} />
+              <button
+                type="submit"
+                className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                {expired ? "Reactivar 24 h" : "Ampliar 24 h"}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 

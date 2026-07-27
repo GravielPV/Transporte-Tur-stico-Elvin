@@ -8,6 +8,7 @@ import {
   filtersToQuery,
   parseFilters,
 } from "@/lib/booking-filters";
+import { signProofUrls } from "@/lib/proofs";
 import { BookingCard } from "@/components/admin/booking-card";
 import { FlashBanner, SERVICE_LABEL } from "@/components/admin/ui";
 import type { BookingWithRelations, ServiceType, Vehicle } from "@/lib/types";
@@ -70,6 +71,12 @@ export default async function AdminBookingsPage({
 
   const rows = (rowsRes.data ?? []) as unknown as BookingWithRelations[];
   const fleet = (vehiclesRes.data ?? []) as Vehicle[];
+
+  // Los comprobantes viven en un bucket privado: se firma un enlace por cada
+  // uno, todos de una vez, en lugar de una llamada por ficha.
+  const proofUrls = await signProofUrls(
+    rows.map((booking) => booking.payment_proof_path).filter((p): p is string => Boolean(p)),
+  );
   const total = rowsRes.count ?? rows.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const counts = countResults.map((result) => result.count ?? 0);
@@ -222,6 +229,11 @@ export default async function AdminBookingsPage({
               booking={booking}
               fleet={fleet}
               redirectTo={currentUrl}
+              proofUrl={
+                booking.payment_proof_path
+                  ? (proofUrls.get(booking.payment_proof_path) ?? null)
+                  : null
+              }
             />
           ))}
         </ul>

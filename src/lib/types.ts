@@ -1,5 +1,18 @@
 export type ServiceType = "transfer" | "tour" | "daily_rental";
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
+
+/**
+ * Estado del pago, independiente del estado de la reserva.
+ *
+ *   unpaid          el cliente reservó pero aún no ha transferido
+ *   proof_submitted subió el comprobante; le toca al admin revisarlo
+ *   verified        el admin dio el pago por bueno
+ *   rejected        el comprobante no sirve (monto que no cuadra, ilegible…)
+ *
+ * Son dos ejes distintos a propósito: una reserva puede estar `confirmed` con
+ * el pago `verified`, o `cancelled` con el pago `verified` (toca devolver).
+ */
+export type PaymentStatus = "unpaid" | "proof_submitted" | "verified" | "rejected";
 export type VehicleCategory = "sedan" | "suv" | "minivan" | "bus";
 
 export interface Vehicle {
@@ -115,6 +128,35 @@ export interface Booking {
   locale: string;
   created_at: string;
   updated_at: string;
+
+  /* --- Pago ------------------------------------------------------------- */
+  /** Secreto del enlace privado del cliente: /es/reserva/TE-XXXXXX?t=… */
+  access_token: string;
+  payment_status: PaymentStatus;
+  /** Ruta dentro del bucket privado; se sirve con URL firmada. */
+  payment_proof_path: string | null;
+  payment_proof_uploaded_at: string | null;
+  amount_paid: number | null;
+  payment_reference: string | null;
+  /** Motivo del rechazo, visible para el cliente. */
+  payment_note: string | null;
+  /** Hasta cuándo se guarda la fecha sin comprobante. null = no vence. */
+  hold_expires_at: string | null;
+}
+
+/**
+ * Una reserva pendiente sin pagar deja de ocupar el calendario cuando vence su
+ * apartado. Si ya hay comprobante —aunque esté por revisar— la fecha se
+ * mantiene: el cliente cumplió su parte.
+ */
+export function holdExpired(
+  booking: Pick<Booking, "status" | "payment_status" | "hold_expires_at">,
+  now: Date = new Date(),
+): boolean {
+  if (booking.status !== "pending") return false;
+  if (booking.payment_status !== "unpaid") return false;
+  if (!booking.hold_expires_at) return false;
+  return Date.parse(booking.hold_expires_at) < now.getTime();
 }
 
 export interface BookingWithRelations extends Booking {

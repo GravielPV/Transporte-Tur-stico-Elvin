@@ -34,8 +34,31 @@ export default async function AdminHomePage({
         <FlashBanner flash={flash} />
       </header>
 
-      {/* Lo que exige acción hoy va primero y en color de aviso: si hay
-          reservas pendientes cuya fecha ya pasó, es lo más urgente del panel. */}
+      {/* Lo primero del panel es lo que exige acción hoy: comprobantes que
+          nadie ha revisado. Cada uno es un cliente esperando confirmación. */}
+      {stats.proofsWaiting > 0 && (
+        <div className="rounded-card border border-sand-400 bg-sand-50 px-5 py-4">
+          <p className="font-semibold text-sand-900">
+            {stats.proofsWaiting}{" "}
+            {stats.proofsWaiting === 1
+              ? "comprobante esperando revisión"
+              : "comprobantes esperando revisión"}
+            {stats.proofsValue > 0 && <> · {formatMoney(stats.proofsValue, "es")}</>}
+          </p>
+          <p className="mt-1 text-sm text-sand-900/80">
+            El cliente ya transfirió y espera la confirmación. Revisa el comprobante y aprueba
+            el pago.
+          </p>
+          <Link
+            href="/admin/bookings?filter=proofs"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-sand-900 underline underline-offset-2"
+          >
+            Revisarlos ahora
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
       {stats.overdue.length > 0 && (
         <div className="rounded-card border border-amber-300 bg-amber-50 px-5 py-4">
           <p className="font-semibold text-amber-900">
@@ -57,13 +80,27 @@ export default async function AdminHomePage({
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="Pendientes de confirmar"
+          label="Comprobantes por revisar"
+          value={String(stats.proofsWaiting)}
+          hint={
+            stats.proofsValue > 0 ? `${formatMoney(stats.proofsValue, "es")} por cobrar` : undefined
+          }
+          href="/admin/bookings?filter=proofs"
+          tone={stats.proofsWaiting > 0 ? "attention" : "neutral"}
+        />
+        <StatCard
+          label="Sin pagar"
           value={String(stats.counts.pending)}
-          hint={stats.pipeline > 0 ? `${formatMoney(stats.pipeline, "es")} en juego` : undefined}
+          hint={
+            stats.holdsExpired > 0
+              ? `${stats.holdsExpired} con el apartado vencido`
+              : stats.pipeline > 0
+                ? `${formatMoney(stats.pipeline, "es")} en juego`
+                : undefined
+          }
           href="/admin/bookings?filter=pending"
-          tone={stats.counts.pending > 0 ? "attention" : "neutral"}
         />
         <StatCard
           label="Servicios próximos 7 días"

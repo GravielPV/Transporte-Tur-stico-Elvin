@@ -1,4 +1,9 @@
-import type { BookingStatus, ServiceType, VehicleCategory } from "@/lib/types";
+import type {
+  BookingStatus,
+  PaymentStatus,
+  ServiceType,
+  VehicleCategory,
+} from "@/lib/types";
 
 /**
  * Textos del panel, que es solo en español (lo usa el dueño del negocio, no
@@ -11,6 +16,13 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
   confirmed: "Confirmada",
   cancelled: "Cancelada",
   completed: "Completada",
+};
+
+export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
+  unpaid: "Sin pagar",
+  proof_submitted: "Comprobante por revisar",
+  verified: "Pago verificado",
+  rejected: "Comprobante rechazado",
 };
 
 export const SERVICE_LABEL: Record<ServiceType, string> = {

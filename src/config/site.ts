@@ -46,6 +46,26 @@ export const site = {
   maxAdvanceDays: 365,
 
   /**
+   * Cobro por transferencia bancaria.
+   *
+   * El flujo es: el cliente reserva → ve estos datos y transfiere → sube el
+   * screenshot → el administrador lo verifica desde el panel y la reserva
+   * queda confirmada.
+   */
+  payment: {
+    /** Porcentaje del precio que hay que transferir para apartar. 100 = todo. */
+    percentDue: 100,
+    /** Horas que se guarda la fecha sin comprobante. Al vencer, se libera. */
+    holdHours: 24,
+    /*
+     * Las cuentas bancarias NO viven aquí: este repositorio es público y un
+     * número de cuenta quedaría indexado y en el historial de git para
+     * siempre. Se leen de la variable de entorno `PAYMENT_ACCOUNTS`, en
+     * src/lib/payment-accounts.ts.
+     */
+  },
+
+  /**
    * Cifras de confianza de la portada.
    *
    * ⚠️ TODO CONFIRMAR CON EL CLIENTE. Son afirmaciones públicas sobre el

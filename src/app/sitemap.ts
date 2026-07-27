@@ -3,10 +3,20 @@ import { site } from "@/config/site";
 import { locales, routes, type RouteKey } from "@/i18n/config";
 import { getTours } from "@/lib/queries";
 
+/**
+ * Rutas que no van al sitemap.
+ *
+ * `reservation` solo existe con un código detrás (`/es/reserva/TE-XXXXXX`) y
+ * es privada: publicar `/es/reserva` daría un 404 a Google.
+ */
+const SITEMAP_EXCLUDE: RouteKey[] = ["reservation"];
+
 /** Sitemap bilingüe con alternates hreflang: cada URL declara su equivalente. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tours = await getTours();
-  const keys = Object.keys(routes) as RouteKey[];
+  const keys = (Object.keys(routes) as RouteKey[]).filter(
+    (key) => !SITEMAP_EXCLUDE.includes(key),
+  );
 
   const pages = keys.flatMap((key) =>
     locales.map((locale) => {

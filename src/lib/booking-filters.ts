@@ -24,7 +24,9 @@ interface Chainable {
  */
 
 export const BOOKING_FILTERS = [
-  { key: "pending", label: "Pendientes" },
+  // «Comprobantes» va primero: es la bandeja de trabajo diaria del negocio.
+  { key: "proofs", label: "Comprobantes" },
+  { key: "pending", label: "Sin pagar" },
   { key: "upcoming", label: "Próximas" },
   { key: "confirmed", label: "Confirmadas" },
   { key: "overdue", label: "Sin cerrar" },
@@ -53,7 +55,7 @@ export function parseFilters(params: {
 }): BookingFilters {
   const filter = BOOKING_FILTERS.some((item) => item.key === params.filter)
     ? (params.filter as BookingFilterKey)
-    : "pending";
+    : "proofs";
 
   return {
     filter,
@@ -89,6 +91,10 @@ export function applyBookingFilters<T>(query: T, filters: BookingFilters, today:
   let q = query as Chainable;
 
   switch (filters.filter) {
+    case "proofs":
+      // Comprobantes esperando revisión, sin importar el estado de la reserva.
+      q = q.eq("payment_status", "proof_submitted");
+      break;
     case "pending":
       q = q.eq("status", "pending");
       break;

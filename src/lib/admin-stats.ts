@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, addMonths, monthEnd, monthStart, todayISO } from "@/lib/dates";
-import type { BookingStatus, BookingWithRelations } from "@/lib/types";
+import { holdExpired } from "@/lib/types";
+import type { BookingStatus, BookingWithRelations, PaymentStatus } from "@/lib/types";
 
 /**
  * Números de la portada del panel.
@@ -38,6 +39,12 @@ export interface DashboardStats {
   tomorrowServices: BookingWithRelations[];
   /** Reservas pendientes cuya fecha de servicio ya pasó: hay que cerrarlas. */
   overdue: BookingWithRelations[];
+  /** Comprobantes esperando revisión: la bandeja de trabajo del día. */
+  proofsWaiting: number;
+  /** Importe que representan esos comprobantes. */
+  proofsValue: number;
+  /** Apartados vencidos sin comprobante: fechas que se liberaron solas. */
+  holdsExpired: number;
   latest: BookingWithRelations[];
   /** Días ocupados por vehículo en los próximos 30 días. */
   vehicleLoad: { name: string; days: number }[];
@@ -68,7 +75,9 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Con esto salen los conteos, la conversión, los ingresos y el gráfico.
     supabase
       .from("bookings")
-      .select("status, quoted_price, service_date, end_date, created_at, vehicle_id, tour_id")
+      .select(
+        "status, quoted_price, service_date, end_date, created_at, vehicle_id, tour_id, payment_status, hold_expires_at",
+      )
       .limit(5000),
     // Agenda: lo que pasa entre ayer y dentro de 30 días, con vehículo y tour.
     supabase
@@ -97,6 +106,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     created_at: string;
     vehicle_id: string | null;
     tour_id: string | null;
+    payment_status: PaymentStatus;
+    hold_expires_at: string | null;
   };
 
   const ledger = (ledgerRes.data ?? []) as LedgerRow[];
@@ -110,6 +121,11 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   let requestsWeek = 0;
   let requestsPrevWeek = 0;
   let upcomingWeek = 0;
+
+  let proofsWaiting = 0;
+  let proofsValue = 0;
+  let holdsExpired = 0;
+  const now = new Date();
 
   const weekAgo = addDays(today, -7);
   const twoWeeksAgo = addDays(today, -14);
@@ -128,6 +144,12 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       revenuePrevMonth += price;
     }
     if (row.status === "pending") pipeline += price;
+
+    if (row.payment_status === "proof_submitted") {
+      proofsWaiting += 1;
+      proofsValue += price;
+    }
+    if (holdExpired(row, now)) holdsExpired += 1;
 
     // `created_at` es un timestamp UTC; para agrupar por día basta la parte
     // de fecha — el desfase con la hora dominicana no mueve las barras.
@@ -192,6 +214,9 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     overdue: agenda.filter(
       (booking) => booking.status === "pending" && booking.service_date < today,
     ),
+    proofsWaiting,
+    proofsValue,
+    holdsExpired,
     latest,
     vehicleLoad: [...loadMap.entries()]
       .map(([name, days]) => ({ name, days }))

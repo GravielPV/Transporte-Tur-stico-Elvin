@@ -21,13 +21,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Contador de pendientes en la navegación: es el número que dice si hay algo
-  // que atender sin tener que entrar a mirar.
+  // Contador de la navegación: comprobantes esperando revisión. Es lo único
+  // del panel que depende de que alguien actúe hoy —el cliente ya transfirió
+  // y espera—, así que es el número que merece estar siempre a la vista.
   const { count } = user
     ? await supabase
         .from("bookings")
         .select("id", { count: "exact", head: true })
-        .eq("status", "pending")
+        .eq("payment_status", "proof_submitted")
     : { count: 0 };
 
   return (

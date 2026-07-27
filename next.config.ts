@@ -9,6 +9,7 @@ import type { NextConfig } from "next";
 const spanishRoutes: Record<string, string> = {
   flota: "fleet",
   tarifas: "rates",
+  reserva: "reservation",
   reservar: "booking",
   contacto: "contact",
   terminos: "terms",
@@ -20,6 +21,12 @@ const nextConfig: NextConfig = {
       { source: `/es/${es}`, destination: `/es/${en}` },
       { source: `/es/${es}/:path*`, destination: `/es/${en}/:path*` },
     ]);
+  },
+  experimental: {
+    // El cliente sube el screenshot de la transferencia a través de una Server
+    // Action. El límite por defecto (1 MB) deja fuera cualquier captura de
+    // móvil moderno; 6 MB es el mismo tope que aplica el bucket.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   images: {
     remotePatterns: [

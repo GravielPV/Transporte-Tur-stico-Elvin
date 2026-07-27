@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { BLOCKING_STATUSES, type ServiceType } from "@/lib/types";
+import { BLOCKING_STATUSES, holdExpired, type ServiceType } from "@/lib/types";
 import { addDays, dateRange, daysBetween, todayISO } from "@/lib/dates";
 import { site } from "@/config/site";
 
@@ -46,7 +46,11 @@ async function loadOccupancy(from: string, to: string): Promise<Occupancy> {
     supabase.from("blocked_dates").select("date, vehicle_id").gte("date", from).lte("date", to),
     supabase
       .from("bookings")
-      .select("service_date, end_date, vehicle_id")
+      // `status` y los campos del apartado se traen para poder descartar en
+      // JavaScript las reservas cuyo plazo venció: expresar esa condición en
+      // PostgREST exigiría un `or(...and(...))` anidado, ilegible y fácil de
+      // romper. El volumen de filas de este negocio no lo justifica.
+      .select("service_date, end_date, vehicle_id, status, payment_status, hold_expires_at")
       .in("status", BLOCKING_STATUSES)
       .not("vehicle_id", "is", null)
       // Solapamiento de rangos: inicio <= to  Y  fin (o inicio) >= from
@@ -71,7 +75,11 @@ async function loadOccupancy(from: string, to: string): Promise<Occupancy> {
     else globalBlocks.add(block.date);
   }
 
+  const now = new Date();
   for (const booking of bookingsRes.data ?? []) {
+    // Apartado vencido sin comprobante: la fecha vuelve a estar libre.
+    if (holdExpired(booking, now)) continue;
+
     const last = booking.end_date ?? booking.service_date;
     for (const date of dateRange(booking.service_date, last)) {
       if (booking.vehicle_id) mark(booking.vehicle_id, date);

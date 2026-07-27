@@ -18,6 +18,13 @@ export const routes = {
   fleet: { es: "flota", en: "fleet" },
   rates: { es: "tarifas", en: "rates" },
   booking: { es: "reservar", en: "booking" },
+  /**
+   * Página privada de una reserva: `/es/reserva/TE-XXXXXX?t=<token>`. Está en
+   * esta tabla para que el conmutador de idioma sepa traducir la URL, pero
+   * queda fuera del sitemap (ver `SITEMAP_EXCLUDE` en src/app/sitemap.ts):
+   * `/es/reserva` sin código no es una página.
+   */
+  reservation: { es: "reserva", en: "reservation" },
   contact: { es: "contacto", en: "contact" },
   terms: { es: "terminos", en: "terms" },
 } as const;

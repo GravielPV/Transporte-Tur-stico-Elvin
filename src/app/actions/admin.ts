@@ -124,6 +124,84 @@ export async function assignVehicle(formData: FormData) {
   backWithFlash(formData, "/admin/bookings", error ? "error" : "assigned");
 }
 
+/* --------------------------------- Pagos --------------------------------- */
+
+/**
+ * Da el pago por bueno y confirma la reserva en un solo paso.
+ *
+ * Son dos cosas que en la práctica siempre van juntas: si el comprobante
+ * cuadra, la reserva queda confirmada. Separarlas obligaba a pulsar dos
+ * botones y dejaba el hueco de un pago verificado con la reserva aún
+ * pendiente.
+ */
+export async function verifyPayment(formData: FormData) {
+  const supabase = await requireUser();
+  const id = text(formData.get("id"));
+  if (!id) backWithFlash(formData, "/admin/bookings", "error");
+
+  const { error } = await supabase
+    .from("bookings")
+    .update({
+      payment_status: "verified",
+      status: "confirmed",
+      amount_paid: numberOrNull(formData.get("amount_paid")),
+      payment_reference: text(formData.get("payment_reference")) || null,
+      payment_note: null,
+      // Pagada y confirmada: el apartado deja de tener sentido.
+      hold_expires_at: null,
+    })
+    .eq("id", id);
+
+  if (error) console.error("[admin] verifyPayment", error);
+
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : "payment_verified");
+}
+
+/** Rechaza el comprobante. El motivo lo ve el cliente en su página. */
+export async function rejectPayment(formData: FormData) {
+  const supabase = await requireUser();
+  const id = text(formData.get("id"));
+  const note = text(formData.get("payment_note"));
+  if (!id) backWithFlash(formData, "/admin/bookings", "error");
+
+  const { error } = await supabase
+    .from("bookings")
+    .update({
+      payment_status: "rejected",
+      payment_note: note || null,
+    })
+    .eq("id", id);
+
+  if (error) console.error("[admin] rejectPayment", error);
+
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : "payment_rejected");
+}
+
+/**
+ * Amplía el plazo del apartado. Sirve para el cliente que avisa de que
+ * transfiere mañana y no se merece perder la fecha por unas horas.
+ */
+export async function extendHold(formData: FormData) {
+  const supabase = await requireUser();
+  const id = text(formData.get("id"));
+  const hours = Number(text(formData.get("hours")) || 24);
+  if (!id || !Number.isFinite(hours) || hours <= 0) {
+    backWithFlash(formData, "/admin/bookings", "error");
+  }
+
+  const { error } = await supabase
+    .from("bookings")
+    .update({ hold_expires_at: new Date(Date.now() + hours * 3_600_000).toISOString() })
+    .eq("id", id);
+
+  if (error) console.error("[admin] extendHold", error);
+
+  revalidatePath("/admin", "layout");
+  backWithFlash(formData, "/admin/bookings", error ? "error" : "hold_extended");
+}
+
 /* ------------------------------ Vehículos ------------------------------ */
 
 export async function saveVehicle(formData: FormData) {

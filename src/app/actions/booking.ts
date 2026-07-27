@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkAvailability } from "@/lib/availability";
 import { generateBookingCode } from "@/lib/format";
 import { isISODate } from "@/lib/dates";
+import { site } from "@/config/site";
 import type { Tour, Vehicle } from "@/lib/types";
 
 const schema = z.object({
@@ -34,7 +35,8 @@ const schema = z.object({
 export type BookingInput = z.input<typeof schema>;
 
 export type BookingResult =
-  | { ok: true; code: string }
+  /** `token` abre el enlace privado de la reserva, donde el cliente paga. */
+  | { ok: true; code: string; token: string }
   | { ok: false; error: "validation" | "unavailable" | "lead_time" | "capacity" | "server" };
 
 /**
@@ -75,32 +77,45 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     const supabase = createAdminClient();
     const quotedPrice = await estimatePrice(data, endDate);
 
+    // La fecha se guarda un plazo limitado: si no llega el comprobante, el
+    // apartado vence y el día vuelve a estar disponible para otro cliente.
+    const holdExpiresAt = new Date(
+      Date.now() + site.payment.holdHours * 60 * 60 * 1000,
+    ).toISOString();
+
     // El código es aleatorio y único; ante una colisión, reintentamos.
     for (let attempt = 0; attempt < 3; attempt++) {
       const code = generateBookingCode();
-      const { error } = await supabase.from("bookings").insert({
-        code,
-        service: data.service,
-        status: "pending",
-        customer_name: data.name,
-        customer_email: data.email,
-        customer_phone: data.phone,
-        service_date: data.date,
-        end_date: endDate,
-        service_time: data.time ? `${data.time}:00` : null,
-        passengers: data.passengers,
-        vehicle_id: data.vehicleId ?? null,
-        tour_id: data.tourId ?? null,
-        pickup_location: data.pickup || null,
-        dropoff_location: data.dropoff || null,
-        flight_number: data.flight || null,
-        notes: data.notes || null,
-        quoted_price: quotedPrice,
-        locale: data.locale,
-      });
+      const { data: created, error } = await supabase
+        .from("bookings")
+        .insert({
+          code,
+          hold_expires_at: holdExpiresAt,
+          service: data.service,
+          status: "pending",
+          customer_name: data.name,
+          customer_email: data.email,
+          customer_phone: data.phone,
+          service_date: data.date,
+          end_date: endDate,
+          service_time: data.time ? `${data.time}:00` : null,
+          passengers: data.passengers,
+          vehicle_id: data.vehicleId ?? null,
+          tour_id: data.tourId ?? null,
+          pickup_location: data.pickup || null,
+          dropoff_location: data.dropoff || null,
+          flight_number: data.flight || null,
+          notes: data.notes || null,
+          quoted_price: quotedPrice,
+          locale: data.locale,
+        })
+        // El token lo genera la base de datos; hay que leerlo de vuelta para
+        // poder mandar al cliente a su página de pago.
+        .select("access_token")
+        .single<{ access_token: string }>();
 
-      if (!error) return { ok: true, code };
-      if (error.code !== "23505") throw error; // 23505 = unique_violation
+      if (!error && created) return { ok: true, code, token: created.access_token };
+      if (error && error.code !== "23505") throw error; // 23505 = unique_violation
     }
 
     return { ok: false, error: "server" };
