@@ -349,7 +349,28 @@ directo a la ficha: es la vía para acumular reseñas y ganar posiciones locales
 
 ---
 
-## 8. Estructura
+## 8. Si un botón del panel «no hace nada»
+
+Casi siempre es una pestaña abierta desde antes de un despliegue.
+
+Next genera un identificador nuevo para cada Server Action en cada build. Una
+pestaña cargada con el build anterior envía un identificador que el servidor ya
+no reconoce, la petición falla y —sin red de seguridad— React no pinta nada: el
+botón parece muerto. Afecta a todos los formularios del panel a la vez, que es
+la pista para reconocerlo.
+
+**Solución inmediata:** recargar con `Ctrl+Shift+R` (`Cmd+Shift+R` en Mac).
+
+`src/app/(admin)/admin/error.tsx` ya convierte ese silencio en un mensaje con
+un botón de recargar, así que no vuelve a pasar desapercibido.
+
+**Para que no ocurra:** en Vercel, **Settings → Advanced → Skew Protection**.
+Con eso, una pestaña vieja sigue hablando con el despliegue en el que se cargó
+en lugar de romperse.
+
+---
+
+## 9. Estructura
 
 ```
 src/
@@ -389,7 +410,7 @@ reescrituras de `next.config.ts`, sin duplicar componentes.
 
 ---
 
-## 9. Subir fotos
+## 10. Subir fotos
 
 Desde el panel, en la ficha del vehículo o de la excursión: **Foto → Elegir
 archivo**. La imagen se sube sola al bucket `media` de Supabase Storage y el
@@ -403,7 +424,7 @@ la migración de §2.0.
 
 ---
 
-## 10. Precios
+## 11. Precios
 
 Hay tres precios distintos y cada uno se edita en su sitio:
 
