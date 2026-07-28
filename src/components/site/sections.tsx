@@ -10,31 +10,6 @@ import { ArrowRightIcon, ClockIcon, MapPinIcon, StarIcon } from "@/components/ic
    Secciones que comparten la portada y la página de tarifas.
    -------------------------------------------------------------------------- */
 
-/** Cifras de confianza. Cada una se oculta si no está configurada en site.ts. */
-export function TrustStats({ dict }: { dict: Dictionary }) {
-  const stats = [
-    { value: site.trust.years, label: dict.hero.stats.years },
-    { value: site.trust.trips, label: dict.hero.stats.trips },
-    {
-      value: site.trust.rating ? `${site.trust.rating}★` : "",
-      label: dict.hero.stats.rating,
-    },
-  ].filter((stat) => stat.value);
-
-  if (stats.length === 0) return null;
-
-  return (
-    <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-8">
-      {stats.map((stat) => (
-        <div key={stat.label}>
-          <dt className="text-2xl font-bold text-white">{stat.value}</dt>
-          <dd className="mt-1 text-xs text-sea-300">{stat.label}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /** Bloque de precios de la portada: las rutas marcadas como destacadas. */
 export function FeaturedRates({
   routes,
@@ -256,23 +231,6 @@ export function Testimonials({ dict, locale }: { dict: Dictionary; locale: Local
         <div>
           <h2 className="section-title">{dict.testimonials.title}</h2>
           <p className="mt-3 text-lg text-slate-600">{dict.testimonials.subtitle}</p>
-
-          {site.trust.rating && (
-            <div className="mt-5 flex items-center gap-2 text-sand-500">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <StarIcon key={index} className="h-5 w-5" />
-              ))}
-              <span className="ml-2 text-sm font-semibold text-slate-700">
-                {site.trust.rating} / 5
-                {site.trust.reviewCount && (
-                  <span className="font-normal text-slate-500">
-                    {" "}
-                    · {site.trust.reviewCount}
-                  </span>
-                )}
-              </span>
-            </div>
-          )}
 
           <div className="mt-7 flex flex-wrap gap-3">
             <a

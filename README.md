@@ -146,10 +146,9 @@ Antes de publicar hay que actualizar ahí:
 - `googleMapsUrl` y `googleMapsEmbed` — enlace y `src` del iframe de la ficha de
   Google Maps (ver §6)
 - `minLeadDays` — antelación mínima para reservar (por defecto 1 día)
-- `trust` — **las cifras de la portada** (años de experiencia, viajes
-  completados, valoración). ⚠️ Son afirmaciones públicas sobre el negocio:
-  **hay que confirmarlas con el cliente**. Cualquiera que se deje vacía (`""`)
-  desaparece de la portada en lugar de mostrar un número inventado.
+- `usdRate` — **tasa de referencia peso → dólar**. Los precios se guardan y se
+  cobran siempre en pesos; el sitio en inglés los muestra convertidos con esta
+  tasa (por defecto `60`). Actualizarla a mano si el cambio se mueve mucho.
 - `testimonials` — reseñas de la portada. **Viene vacío a propósito**: publicar
   testimonios inventados engaña al visitante y Google penaliza las reseñas
   falsas. Rellenar solo con reseñas reales de la ficha de Google. Mientras esté

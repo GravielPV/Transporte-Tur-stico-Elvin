@@ -604,7 +604,7 @@ export function BookingForm({ locale, dict, vehicles, tours, initial }: Props) {
               </span>
             </p>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              {dict.booking.estimateNote}
+              {dict.booking.estimateNote} {dict.common.currencyNote}
             </p>
           </div>
         )}

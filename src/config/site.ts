@@ -32,6 +32,14 @@ export const site = {
   googleMapsEmbed: "", // src del iframe de Google Maps; vacío = se oculta el mapa
   currency: "DOP",
   currencySymbol: "RD$",
+  /**
+   * Tasa de referencia peso → dólar para el sitio en inglés.
+   *
+   * Los precios se guardan y se cobran en pesos; en inglés se enseñan
+   * convertidos con esta tasa para que el visitante extranjero se haga una
+   * idea. Actualizar a mano si el cambio se mueve mucho.
+   */
+  usdRate: 60,
   social: {
     instagram: "",
     facebook: "",
@@ -63,21 +71,6 @@ export const site = {
      * siempre. Se leen de la variable de entorno `PAYMENT_ACCOUNTS`, en
      * src/lib/payment-accounts.ts.
      */
-  },
-
-  /**
-   * Cifras de confianza de la portada.
-   *
-   * ⚠️ TODO CONFIRMAR CON EL CLIENTE. Son afirmaciones públicas sobre el
-   * negocio: si no son ciertas, engañan al visitante. Cualquiera que se deje
-   * vacía ("") desaparece de la portada en lugar de mostrar un número
-   * inventado.
-   */
-  trust: {
-    years: "10+", // años de experiencia
-    trips: "5,000+", // viajes completados
-    rating: "4.9", // media de Google; "" = se oculta el bloque de estrellas
-    reviewCount: "", // nº de reseñas de Google, ej. "127"
   },
 
   /**

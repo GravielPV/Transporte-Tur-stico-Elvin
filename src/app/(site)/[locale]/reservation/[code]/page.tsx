@@ -6,7 +6,7 @@ import { isLocale, path, type Locale } from "@/i18n/config";
 import { amountDue, bookingUrl, getBookingByToken } from "@/lib/bookings";
 import { getPaymentAccounts } from "@/lib/payment-accounts";
 import { formatDate, formatDateShort, formatTime } from "@/lib/dates";
-import { formatMoney } from "@/lib/format";
+import { formatDop, formatUsdApprox } from "@/lib/format";
 import { whatsappLink } from "@/config/site";
 import { holdExpired, type BookingWithRelations } from "@/lib/types";
 import { CopyButton, PaymentProofForm } from "@/components/booking/payment-proof-form";
@@ -216,9 +216,17 @@ export default async function ReservationPage({
                 <p className="text-sm font-medium text-sea-700">
                   {dict.reservation.payment.amount}
                 </p>
+                {/* En pesos siempre: la transferencia se hace a un banco
+                    dominicano. En inglés se añade el equivalente en dólares
+                    como referencia, no como monto a pagar. */}
                 <p className="mt-1 text-3xl font-bold tracking-tight text-sea-950">
-                  {formatMoney(due, typedLocale)}
+                  {formatDop(due)}
                 </p>
+                {typedLocale === "en" && (
+                  <p className="mt-1 text-sm text-sea-800">
+                    {dict.reservation.payment.approxUsd} {formatUsdApprox(due)}
+                  </p>
+                )}
                 <p className="mt-1 text-xs text-sea-700">
                   {dict.reservation.payment.fullPayment}
                 </p>

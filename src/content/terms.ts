@@ -143,7 +143,7 @@ function english(): TermsSection[] {
     {
       heading: "4. Prices and payment",
       body: [
-        `Prices shown on the website are for reference and are quoted in Dominican pesos (${site.currencySymbol}). The final amount is communicated when the booking is confirmed.`,
+        `Prices are set in Dominican pesos (${site.currencySymbol}). Amounts shown in US dollars on the English site are a reference conversion at ${site.currencySymbol}${site.usdRate} = US$1 and may differ from the rate your bank applies; payment is made in pesos. All prices are indicative and the final amount is communicated when the booking is confirmed.`,
         "No charges are processed through the website. Payment is arranged directly with the company through the available methods.",
         "Prices include fuel, driver, tolls and vehicle insurance unless stated otherwise. They do not include entrance fees, meals or gratuities unless specified in the service description.",
       ],

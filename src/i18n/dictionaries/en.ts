@@ -18,11 +18,6 @@ export const en: Dictionary = {
       "Airport transfers, excursions and chauffeured vehicle rentals. Book online in under two minutes and get confirmation on WhatsApp.",
     ctaPrimary: "Book now",
     ctaSecondary: "See tours",
-    stats: {
-      years: "years of experience",
-      trips: "completed trips",
-      rating: "customer rating",
-    },
   },
   services: {
     title: "Our services",
@@ -234,6 +229,7 @@ export const en: Dictionary = {
       document: "ID / Tax number",
       copy: "Copy",
       reference: "Use your booking code as the transfer reference.",
+      approxUsd: "approximately",
     },
     upload: {
       title: "Upload proof of payment",
@@ -389,7 +385,9 @@ export const en: Dictionary = {
   },
   common: {
     loading: "Loading…",
-    currency: "RD$",
+    currency: "US$",
+    currencyNote:
+      "Prices shown in US dollars, converted from Dominican pesos at RD$60 = US$1. Payment is made in pesos.",
     language: "Español",
   },
 };

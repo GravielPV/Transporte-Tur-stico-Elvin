@@ -11,7 +11,6 @@ import {
   FeaturedRates,
   HowItWorks,
   Testimonials,
-  TrustStats,
   faqJsonLd,
 } from "@/components/site/sections";
 import {
@@ -91,8 +90,6 @@ export default async function HomePage({
                 {dict.rates.title}
               </Link>
             </div>
-
-            <TrustStats dict={dict} />
           </div>
 
           {/* Tarjeta de reserva rápida */}

@@ -21,11 +21,6 @@ export const es = {
       "Traslados al aeropuerto, excursiones y renta de vehículos con chofer. Reserva en línea en menos de dos minutos y recibe confirmación por WhatsApp.",
     ctaPrimary: "Reservar ahora",
     ctaSecondary: "Ver excursiones",
-    stats: {
-      years: "años de experiencia",
-      trips: "viajes completados",
-      rating: "calificación de clientes",
-    },
   },
   services: {
     title: "Nuestros servicios",
@@ -240,6 +235,8 @@ export const es = {
       document: "Cédula / RNC",
       copy: "Copiar",
       reference: "Pon tu código de reserva como concepto de la transferencia.",
+      /** Solo se enseña en inglés: el importe se transfiere en pesos. */
+      approxUsd: "aproximadamente",
     },
     upload: {
       title: "Subir comprobante",
@@ -397,6 +394,8 @@ export const es = {
   common: {
     loading: "Cargando…",
     currency: "RD$",
+    /** Aclara en qué moneda están los precios que se acaban de mostrar. */
+    currencyNote: "RD$ = pesos dominicanos.",
     language: "English",
   },
 };

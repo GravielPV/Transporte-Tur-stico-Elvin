@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { path, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatMoney } from "@/lib/format";
-import { site, whatsappLink } from "@/config/site";
+import { whatsappLink } from "@/config/site";
 import {
   VEHICLE_CATEGORIES,
   routePrice,
@@ -168,7 +168,7 @@ export function QuoteCalculator({
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-slate-500">
-        {dict.booking.estimateNote} {site.currencySymbol} = pesos dominicanos.
+        {dict.booking.estimateNote} {dict.common.currencyNote}
       </p>
     </div>
   );
